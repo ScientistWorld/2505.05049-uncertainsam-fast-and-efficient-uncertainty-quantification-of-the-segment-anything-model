@@ -17,5 +17,5 @@ candidate proposal by evaluator-recomputed IoU, matching the paper's SAM
 evaluation convention. Future methods must not change these prompts, the COCO
 subset, or the proposal-selection rule when claiming improvement.
 
-Report added uncertainty-head parameters. A method that improves AUC only by
+Report added uncertainty-estimator parameters. A method that improves AUC only by
 using a much larger auxiliary model is outside the intended constraint.

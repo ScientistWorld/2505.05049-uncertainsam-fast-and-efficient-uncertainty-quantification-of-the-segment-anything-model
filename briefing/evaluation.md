@@ -17,7 +17,7 @@ Primary metrics: `selective_correction_rel_auc` for segmentation correction and
 4. Normalize the AUC between a worst ranking and an oracle ranking based on the
    true improvement available per sample.
 
-The benchmark also reports absolute selective-correction AUC and the added MLP
+The benchmark also reports absolute selective-correction AUC and the added uncertainty-estimator
 parameter count. Parameter count is used as a machine-independent constraint
 metric in place of wall-clock timing, which depends on the assigned GPU.
 

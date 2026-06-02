@@ -9,8 +9,9 @@ default artifact covers all 21,071 eligible validation objects after the
 benchmark's deterministic annotation filters. The evaluator recomputes IoU from
 the masks and compares uncertainty rankings through selective correction AUC.
 
-The included baselines are SAM's own mask quality score and mask entropy. The
-proposed method is scored on the same predictions and prompts.
+The included reference baselines are the model's own mask quality score and
+mask entropy. Any submitted compatible uncertainty score is evaluated on the
+same predictions and prompts.
 
 ## coco_prompt_uncertainty_large_subset
 
@@ -20,5 +21,6 @@ for the same 21,071 eligible validation objects and selectively replaces
 high-uncertainty instances with the refined prompt prediction emitted in the
 same artifact.
 
-The included baselines are SAM's own mask quality score and mask entropy. The
-proposed score is the prompt-gap uncertainty head.
+The included reference baselines are the model's own mask quality score and
+mask entropy. Any submitted compatible uncertainty score is evaluated on the
+same predictions and refined-prompt alternatives.

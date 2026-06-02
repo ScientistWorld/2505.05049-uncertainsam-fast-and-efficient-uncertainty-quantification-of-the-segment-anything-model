@@ -1,5 +1,5 @@
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Audited fresh-clone fetch paths; made scripts/download.sh resolve the repository root from its own path."
+notes: "CPU verification scoring pass: regenerate main/train/test score files from existing prediction artifacts and run validate.py --compare."

@@ -15,8 +15,9 @@ from pycocotools import mask as mask_utils
 WORKSPACE = Path(__file__).resolve().parents[1]
 SEGMENTATION_EXPERIMENT = "coco_segmentation_uncertainty_large_subset"
 PROMPT_EXPERIMENT = "coco_prompt_uncertainty_large_subset"
-MLP_PARAMS_M = 0.525825
+AUX_PARAMS_M = 0.525825
 TOP_FRACTION = 0.10
+REQUIRED_METHODS = {"mask_entropy", "sam_score"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -93,28 +94,77 @@ def mask_iou(pred: np.ndarray, gt: np.ndarray) -> float:
     return float(np.logical_and(pred, gt).sum() / union)
 
 
-def verify_and_measure(records: list[dict], coco: COCO, expected_items: list[tuple[dict, dict]]) -> dict[str, np.ndarray]:
-    if len(records) != len(expected_items):
-        raise ValueError(f"Expected {len(expected_items)} prediction records, found {len(records)}")
+def record_index(records: list[dict]) -> dict[tuple[int, int], dict]:
+    indexed = {}
+    for record in records:
+        key = (int(record["image_id"]), int(record["ann_id"]))
+        if key in indexed:
+            raise ValueError(f"Duplicate prediction record for image_id={key[0]} ann_id={key[1]}")
+        indexed[key] = record
+    return indexed
 
+
+def method_name_from_field(field: str) -> str | None:
+    aliases = {
+        "proposal_sam_scores": "sam_score",
+        "proposal_mask_entropies": "mask_entropy",
+        "proposal_usam_iou_large": "usam_iou_large",
+        "proposal_usam_prompt_gap": "usam_prompt_gap",
+    }
+    if field in aliases:
+        return aliases[field]
+    for prefix in (
+        "proposal_uncertainty_",
+        "proposal_confidence_",
+        "proposal_iou_",
+        "proposal_score_",
+    ):
+        if field.startswith(prefix):
+            return field.removeprefix("proposal_")
+    return None
+
+
+def field_is_uncertainty(field: str) -> bool:
+    if field in {"proposal_mask_entropies", "proposal_usam_prompt_gap"}:
+        return True
+    return field.startswith("proposal_uncertainty_") or field.endswith("_uncertainty") or field.endswith("_gap")
+
+
+def candidate_fields(record: dict, num_proposals: int) -> dict[str, str]:
+    fields = {}
+    for field, value in record.items():
+        name = method_name_from_field(field)
+        if name is None or not isinstance(value, list) or len(value) != num_proposals:
+            continue
+        try:
+            np.asarray(value, dtype=np.float64)
+        except (TypeError, ValueError):
+            continue
+        fields[name] = field
+    return fields
+
+
+def params_for_method(method_name: str) -> float:
+    if method_name in {"sam_score", "mask_entropy"}:
+        return 0.0
+    if method_name.startswith("usam_"):
+        return AUX_PARAMS_M
+    return 0.0
+
+
+def verify_and_measure(records: list[dict], coco: COCO, expected_items: list[tuple[dict, dict]]) -> dict[str, np.ndarray]:
+    indexed = record_index(records)
     values: dict[str, list[float]] = {
         "best_iou": [],
-        "sam_uncertainty": [],
-        "entropy_uncertainty": [],
-        "usam_iou_uncertainty": [],
         "refined_iou": [],
-        "prompt_sam_uncertainty": [],
-        "prompt_entropy_uncertainty": [],
-        "prompt_gap_uncertainty": [],
     }
+    common_fields: dict[str, str] | None = None
 
-    for record, (_, ann) in zip(records, expected_items):
-        if int(record["image_id"]) != int(ann["image_id"]) or int(record["ann_id"]) != int(ann["id"]):
-            raise ValueError(
-                "Prediction record order/subset mismatch: "
-                f"got image={record['image_id']} ann={record['ann_id']}, "
-                f"expected image={ann['image_id']} ann={ann['id']}"
-            )
+    for _, ann in expected_items:
+        key = (int(ann["image_id"]), int(ann["id"]))
+        if key not in indexed:
+            raise ValueError(f"Missing prediction record for image_id={key[0]} ann_id={key[1]}")
+        record = indexed[key]
         gt = coco.annToMask(ann).astype(bool)
         proposal_masks = [decode_rle(rle) for rle in record["proposal_rles"]]
         proposal_ious = np.asarray([mask_iou(mask, gt) for mask in proposal_masks], dtype=np.float64)
@@ -122,18 +172,12 @@ def verify_and_measure(records: list[dict], coco: COCO, expected_items: list[tup
             raise ValueError(f"No proposals for ann_id={ann['id']}")
         chosen = int(np.argmax(proposal_ious))
 
-        sam_scores = np.asarray(record["proposal_sam_scores"], dtype=np.float64)
-        entropies = np.asarray(record["proposal_mask_entropies"], dtype=np.float64)
-        usam_iou = np.asarray(record["proposal_usam_iou_large"], dtype=np.float64)
-        prompt_gap = np.asarray(record["proposal_usam_prompt_gap"], dtype=np.float64)
-        for name, arr in {
-            "proposal_sam_scores": sam_scores,
-            "proposal_mask_entropies": entropies,
-            "proposal_usam_iou_large": usam_iou,
-            "proposal_usam_prompt_gap": prompt_gap,
-        }.items():
-            if len(arr) != len(proposal_ious):
-                raise ValueError(f"{name} length mismatch for ann_id={ann['id']}")
+        fields = candidate_fields(record, len(proposal_ious))
+        common_fields = fields if common_fields is None else {name: field for name, field in common_fields.items() if name in fields}
+        for method_name, field in fields.items():
+            arr = np.asarray(record[field], dtype=np.float64)
+            uncertainty = arr[chosen] if field_is_uncertainty(field) else 1.0 - arr[chosen]
+            values.setdefault(method_name, []).append(float(uncertainty))
 
         refined_masks = [decode_rle(rle) for rle in record["refined_prompt_rles"]]
         refined_ious = np.asarray([mask_iou(mask, gt) for mask in refined_masks], dtype=np.float64)
@@ -141,15 +185,17 @@ def verify_and_measure(records: list[dict], coco: COCO, expected_items: list[tup
             raise ValueError(f"No refined-prompt proposals for ann_id={ann['id']}")
 
         values["best_iou"].append(float(proposal_ious[chosen]))
-        values["sam_uncertainty"].append(float(1.0 - sam_scores[chosen]))
-        values["entropy_uncertainty"].append(float(entropies[chosen]))
-        values["usam_iou_uncertainty"].append(float(1.0 - usam_iou[chosen]))
         values["refined_iou"].append(float(refined_ious.max()))
-        values["prompt_sam_uncertainty"].append(float(1.0 - sam_scores[chosen]))
-        values["prompt_entropy_uncertainty"].append(float(entropies[chosen]))
-        values["prompt_gap_uncertainty"].append(float(prompt_gap[chosen]))
 
-    return {key: np.asarray(val, dtype=np.float64) for key, val in values.items()}
+    common_names = set(common_fields or {})
+    measured = {key: np.asarray(val, dtype=np.float64) for key, val in values.items() if key in {"best_iou", "refined_iou"} or key in common_names}
+    missing = sorted(name for name, val in values.items() if name not in measured and name not in {"best_iou", "refined_iou"} and val)
+    if missing:
+        raise ValueError("Candidate uncertainty fields were not present on every scored record: " + ", ".join(missing))
+    missing_required = sorted(REQUIRED_METHODS - set(measured))
+    if missing_required:
+        raise ValueError("Missing required baseline uncertainty fields: " + ", ".join(missing_required))
+    return measured
 
 
 def selective_replacement_auc(base: np.ndarray, replacement: np.ndarray, uncertainty: np.ndarray) -> float:
@@ -223,42 +269,33 @@ def main() -> None:
     oracle_auc = selective_replacement_auc(ious, perfect_replacement, true_error)
     worst_auc = selective_replacement_auc(ious, perfect_replacement, -true_error)
 
-    segmentation_methods = {
-        "sam_score": ("sam_uncertainty", 0.0),
-        "mask_entropy": ("entropy_uncertainty", 0.0),
-        "usam_iou_large": ("usam_iou_uncertainty", MLP_PARAMS_M),
-    }
+    method_names = sorted(name for name in measured if name not in {"best_iou", "refined_iou"})
     segmentation_results = {}
-    for method_name, (field, params_m) in segmentation_methods.items():
-        uncertainty = measured[field]
+    for method_name in method_names:
+        uncertainty = measured[method_name]
         auc, rel_auc = method_metrics(ious, perfect_replacement, uncertainty, oracle_auc, worst_auc)
         segmentation_results[method_name] = {
             "selective_correction_rel_auc": rel_auc,
             "selective_correction_auc": auc,
             "selective_correction_rank_corr": rank_correlation(true_error, uncertainty),
             "selective_correction_top10_capture": top_fraction_capture(true_error, uncertainty),
-            "added_mlp_params_M": float(params_m),
+            "added_uncertainty_params_M": params_for_method(method_name),
         }
 
     refined_ious = measured["refined_iou"]
     prompt_gain = refined_ious - ious
     prompt_oracle_auc = selective_replacement_auc(ious, refined_ious, prompt_gain)
     prompt_worst_auc = selective_replacement_auc(ious, refined_ious, -prompt_gain)
-    prompt_methods = {
-        "sam_score": ("prompt_sam_uncertainty", 0.0),
-        "mask_entropy": ("prompt_entropy_uncertainty", 0.0),
-        "usam_prompt_gap": ("prompt_gap_uncertainty", MLP_PARAMS_M),
-    }
     prompt_results = {}
-    for method_name, (field, params_m) in prompt_methods.items():
-        uncertainty = measured[field]
+    for method_name in method_names:
+        uncertainty = measured[method_name]
         auc, rel_auc = method_metrics(ious, refined_ious, uncertainty, prompt_oracle_auc, prompt_worst_auc)
         prompt_results[method_name] = {
             "prompt_refinement_rel_auc": rel_auc,
             "prompt_refinement_auc": auc,
             "prompt_refinement_rank_corr": rank_correlation(prompt_gain, uncertainty),
             "prompt_refinement_top10_capture": top_fraction_capture(prompt_gain, uncertainty),
-            "added_mlp_params_M": float(params_m),
+            "added_uncertainty_params_M": params_for_method(method_name),
         }
 
     experiments = {
@@ -268,8 +305,9 @@ def main() -> None:
                 "oracle_auc": float(oracle_auc * 100.0),
                 "worst_auc": float(worst_auc * 100.0),
                 "mean_iou": float(ious.mean() * 100.0),
-                "num_instances": len(records),
+                "num_instances": len(expected_items),
                 "predictions": str(predictions_path.relative_to(WORKSPACE)),
+                "methods": method_names,
             },
         },
         PROMPT_EXPERIMENT: {
@@ -279,8 +317,9 @@ def main() -> None:
                 "worst_auc": float(prompt_worst_auc * 100.0),
                 "mean_single_prompt_iou": float(ious.mean() * 100.0),
                 "mean_refined_prompt_iou": float(refined_ious.mean() * 100.0),
-                "num_instances": len(records),
+                "num_instances": len(expected_items),
                 "predictions": str(predictions_path.relative_to(WORKSPACE)),
+                "methods": method_names,
             },
         }
     }

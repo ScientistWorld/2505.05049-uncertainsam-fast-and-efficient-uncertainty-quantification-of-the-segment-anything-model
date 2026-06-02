@@ -19,10 +19,9 @@ PROMPT_EXPERIMENT = "coco_prompt_uncertainty_large_subset"
 SPLIT_SEED = "usam-coco-visible-train"
 SPLIT_BUCKET = 0
 SLICE_NAME = "train"
-MLP_PARAMS_M = 0.525825
+AUX_PARAMS_M = 0.525825
 TOP_FRACTION = 0.10
-SEGMENTATION_METHODS = {"mask_entropy", "sam_score", "usam_iou_large"}
-PROMPT_METHODS = {"mask_entropy", "sam_score", "usam_prompt_gap"}
+REQUIRED_METHODS = {"mask_entropy", "sam_score"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -125,7 +124,6 @@ def method_name_from_field(field: str) -> str | None:
         "proposal_confidence_",
         "proposal_iou_",
         "proposal_score_",
-        "proposal_usam_",
     ):
         if field.startswith(prefix):
             return field.removeprefix("proposal_")
@@ -156,7 +154,7 @@ def params_for_method(method_name: str) -> float:
     if method_name in {"sam_score", "mask_entropy"}:
         return 0.0
     if method_name.startswith("usam_"):
-        return MLP_PARAMS_M
+        return AUX_PARAMS_M
     return 0.0
 
 
@@ -256,11 +254,11 @@ def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: 
     return float(100.0 * np.sum(target[selected]) / denom)
 
 
-def method_keys(measured: dict[str, np.ndarray], allowed: set[str]) -> list[str]:
-    keys = sorted(name for name in measured if name in allowed)
-    missing = sorted(allowed - set(keys))
+def method_keys(measured: dict[str, np.ndarray]) -> list[str]:
+    keys = sorted(name for name in measured if name not in {"best_iou", "refined_iou"})
+    missing = sorted(REQUIRED_METHODS - set(keys))
     if missing:
-        raise ValueError("Missing required benchmark method fields: " + ", ".join(missing))
+        raise ValueError("Missing required baseline uncertainty fields: " + ", ".join(missing))
     return keys
 
 
@@ -285,7 +283,7 @@ def main() -> None:
     worst_auc = selective_replacement_auc(ious, perfect_replacement, -true_error)
 
     segmentation_results = {}
-    segmentation_methods = method_keys(measured, SEGMENTATION_METHODS)
+    segmentation_methods = method_keys(measured)
     for name in segmentation_methods:
         auc, rel_auc = method_metrics(ious, perfect_replacement, measured[name], oracle_auc, worst_auc)
         segmentation_results[name] = {
@@ -293,7 +291,7 @@ def main() -> None:
             "selective_correction_auc": auc,
             "selective_correction_rank_corr": rank_correlation(true_error, measured[name]),
             "selective_correction_top10_capture": top_fraction_capture(true_error, measured[name]),
-            "added_mlp_params_M": params_for_method(name),
+            "added_uncertainty_params_M": params_for_method(name),
         }
 
     refined_ious = measured["refined_iou"]
@@ -301,7 +299,7 @@ def main() -> None:
     prompt_oracle_auc = selective_replacement_auc(ious, refined_ious, prompt_gain)
     prompt_worst_auc = selective_replacement_auc(ious, refined_ious, -prompt_gain)
     prompt_results = {}
-    prompt_methods = method_keys(measured, PROMPT_METHODS)
+    prompt_methods = method_keys(measured)
     for name in prompt_methods:
         auc, rel_auc = method_metrics(ious, refined_ious, measured[name], prompt_oracle_auc, prompt_worst_auc)
         prompt_results[name] = {
@@ -309,7 +307,7 @@ def main() -> None:
             "prompt_refinement_auc": auc,
             "prompt_refinement_rank_corr": rank_correlation(prompt_gain, measured[name]),
             "prompt_refinement_top10_capture": top_fraction_capture(prompt_gain, measured[name]),
-            "added_mlp_params_M": params_for_method(name),
+            "added_uncertainty_params_M": params_for_method(name),
         }
 
     scores = {

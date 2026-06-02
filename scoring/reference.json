@@ -25,10 +25,10 @@
           "coefficient": 0.35,
           "description": "Fraction of oracle top-decile mask-error mass captured by the method's top-decile uncertainty ranking."
         },
-        "added_mlp_params_M": {
+        "added_uncertainty_params_M": {
           "higher_is_better": false,
           "coefficient": -0.05,
-          "description": "Additional uncertainty-head parameters in millions, penalizing improvements that rely on much larger heads."
+          "description": "Additional uncertainty-estimator parameters in millions, penalizing improvements that rely on much larger heads."
         }
       },
       "results": {
@@ -36,19 +36,19 @@
           "type": "baseline",
           "selective_correction_rel_auc": 79.6,
           "selective_correction_auc": 90.641,
-          "added_mlp_params_M": 0.0
+          "added_uncertainty_params_M": 0.0
         },
         "mask_entropy": {
           "type": "baseline",
           "selective_correction_rel_auc": 74.27,
           "selective_correction_auc": 90.095,
-          "added_mlp_params_M": 0.0
+          "added_uncertainty_params_M": 0.0
         },
         "usam_iou_large": {
           "type": "proposed",
           "selective_correction_rel_auc": 90.01,
           "selective_correction_auc": 91.71,
-          "added_mlp_params_M": 0.526
+          "added_uncertainty_params_M": 0.526
         }
       }
     },
@@ -77,10 +77,10 @@
           "coefficient": 0.35,
           "description": "Fraction of oracle top-decile refined-prompt gain captured by the method's top-decile uncertainty ranking."
         },
-        "added_mlp_params_M": {
+        "added_uncertainty_params_M": {
           "higher_is_better": false,
           "coefficient": -0.05,
-          "description": "Additional uncertainty-head parameters in millions, penalizing improvements that rely on much larger heads."
+          "description": "Additional uncertainty-estimator parameters in millions, penalizing improvements that rely on much larger heads."
         }
       },
       "results": {
@@ -88,19 +88,19 @@
           "type": "baseline",
           "prompt_refinement_rel_auc": 60.55,
           "prompt_refinement_auc": 74.066,
-          "added_mlp_params_M": 0.0
+          "added_uncertainty_params_M": 0.0
         },
         "mask_entropy": {
           "type": "baseline",
           "prompt_refinement_rel_auc": 68.05,
           "prompt_refinement_auc": 74.464,
-          "added_mlp_params_M": 0.0
+          "added_uncertainty_params_M": 0.0
         },
         "usam_prompt_gap": {
           "type": "proposed",
           "prompt_refinement_rel_auc": 78.89,
           "prompt_refinement_auc": 75.039,
-          "added_mlp_params_M": 0.526
+          "added_uncertainty_params_M": 0.526
         }
       }
     }
