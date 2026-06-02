@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Artifact-based COCO train/test split; 30 train score values and 30 test score values; proposed primary gaps are -1.309 segmentation rel-AUC and -0.084 prompt rel-AUC; no saturation or validation caveats."
+notes: "Audited fresh-clone fetch paths; made scripts/download.sh resolve the repository root from its own path."
