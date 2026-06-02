@@ -7,9 +7,10 @@ should rank failed or low-IoU masks above reliable masks so that a downstream
 system can spend correction effort on the most problematic predictions.
 
 The benchmark uses COCO validation images and instance masks. For each selected
-object, the prompt is a single positive point at the ground-truth mask centroid.
-The method artifact is a JSONL file containing one record per prompted object:
-candidate mask RLEs, uncertainty scores, and refined-prompt candidate masks.
+object, the prompt is a single positive point at the foreground pixel nearest
+the ground-truth mask centroid. The method artifact is a JSONL file containing
+one record per prompted object: candidate mask RLEs, uncertainty scores, and
+refined-prompt candidate masks.
 
 Success is measured by selective correction. Predictions are sorted by
 uncertainty, the most uncertain fraction is replaced by a perfect correction,

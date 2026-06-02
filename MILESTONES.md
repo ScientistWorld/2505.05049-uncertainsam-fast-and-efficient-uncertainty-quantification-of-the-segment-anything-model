@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-02 08:20] - core_claim_plus
+- Final verification found that the pending Tiny-to-Large model-uncertainty expansion was not backed by `scoring/scores.json`.
+- Removed that unvalidated expansion from the formal scoring path and kept the gym aligned to the two completed COCO uncertainty experiments.
+- Milestone remains `core_claim_plus`: segmentation and prompt-refinement uncertainty are both reproduced with official UncertainSAM heads on the all-eligible COCO validation artifact.
+
 ### [2026-06-02 07:58] - core_claim_plus
 - Added a pending Tiny-to-Large model-uncertainty experiment following the paper's Table 1 setting with the official `model_gap` head.
 - Downloaded the verified SAM2.1 Tiny checkpoint and wired `scripts/run.sh` to regenerate method artifacts before evaluation.

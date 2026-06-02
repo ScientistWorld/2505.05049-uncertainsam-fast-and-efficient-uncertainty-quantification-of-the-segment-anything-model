@@ -14,11 +14,9 @@ The benchmark prompt protocol is fixed: single-point inputs are object-mask
 center-nearest foreground pixels and refined prompts are eight deterministic
 positive ground-truth mask points. Segmentation and prompt-refinement
 experiments select the best candidate proposal by evaluator-recomputed IoU,
-matching the paper's SAM evaluation convention. The model-selection experiment
-starts from Tiny-model predictions and selectively replaces them with Large-model
-predictions. Future methods must not change these prompts, the COCO subsets,
-backbones, replacement masks, or proposal-selection rule when claiming
-improvement.
+matching the SAM evaluation convention used for this benchmark. Future methods
+must not change these prompts, the COCO subset, backbone, replacement masks, or
+proposal-selection rule when claiming improvement.
 
 Report added uncertainty-estimator parameters. A method that improves AUC only by
 using a much larger auxiliary model is outside the intended constraint.

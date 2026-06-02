@@ -1,6 +1,6 @@
 #!/bin/bash
-# Download size: approximately 2.0 GB compressed.
-# Disk usage after extraction: approximately 3.0 GB.
+# Download size: approximately 1.85 GB compressed.
+# Disk usage after extraction: approximately 2.85 GB.
 
 set -euo pipefail
 
@@ -13,11 +13,6 @@ mkdir -p data/downloads/coco
 if [ ! -f data/downloads/sam2.1_hiera_large.pt ]; then
   wget -O data/downloads/sam2.1_hiera_large.pt \
     https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt
-fi
-
-if [ ! -f data/downloads/sam2.1_hiera_tiny.pt ]; then
-  wget -O data/downloads/sam2.1_hiera_tiny.pt \
-    https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt
 fi
 
 cd data/downloads/coco

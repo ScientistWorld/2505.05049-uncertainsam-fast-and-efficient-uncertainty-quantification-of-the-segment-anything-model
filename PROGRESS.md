@@ -4,7 +4,7 @@
 
 - Official UncertainSAM and SAM2 source trees are present under `method/`.
 - Official UncertainSAM SAM2.1 MLP weights are included as method artifacts.
-- COCO val2017 and SAM2.1 Large/Tiny checkpoint locations are wired through
+- COCO val2017 and the SAM2.1 Large checkpoint location are wired through
   `data/downloads/`; `scripts/download.sh` can recreate them on a fresh clone.
 - `method/run_usam_coco.py` writes prediction artifacts for COCO point prompts.
 - `method/run_usam_coco.py` now emits candidate masks as COCO RLEs, plus refined
@@ -92,11 +92,10 @@ counted as `secondary_claims`.
 
 ## What Remains
 
-- The newly added Tiny-to-Large model-gap uncertainty target is pending a
-  compute-node run. If it preserves the paper's ordering, the reproduction can
-  advance beyond `core_claim_plus`.
-- Higher milestones would still require secondary claims such as task-gap
-  uncertainty or additional datasets.
+- Higher milestones would require successful secondary claims such as task-gap
+  uncertainty, model-selection uncertainty, or additional datasets. These are
+  not part of the final formal scoring because the completed runs do not support
+  them.
 
 ## Deviations from Paper
 
@@ -114,8 +113,9 @@ counted as `secondary_claims`.
   three stored mask tokens for the three returned multimask proposals. This
   reproduction preserves that upstream convention to stay consistent with the
   released MLP weights.
-- The Tiny-to-Large model-uncertainty target is scaled to a deterministic 4,096
-  instance COCO subset to fit the remaining GPU budget.
+- A pending Tiny-to-Large model-uncertainty expansion was removed from formal
+  scoring during final verification because no completed score artifact existed
+  for it.
 
 ## Issues Encountered
 
