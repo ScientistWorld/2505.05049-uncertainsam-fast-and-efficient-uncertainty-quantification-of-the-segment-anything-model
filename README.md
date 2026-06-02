@@ -3,9 +3,10 @@
 The paper studies fast uncertainty quantification for Segment Anything. Its
 method, UncertainSAM, reads SAM2 mask-decoder token embeddings and applies
 small MLP heads to estimate expected IoU or uncertainty gaps without repeated
-sampling. The reproduction focuses on the main COCO result for SAM2.1 Large:
-ranking mask predictions by UncertainSAM uncertainty should improve selective
-correction AUC over SAM's own quality score and mask entropy.
+sampling. The reproduction focuses on COCO with SAM2.1 Large: ranking mask
+predictions by UncertainSAM uncertainty should improve selective correction,
+and ranking prompt-gap uncertainty should identify cases that benefit from
+prompt refinement.
 
 ---
 
@@ -20,12 +21,16 @@ system can spend correction effort on the most problematic predictions.
 The benchmark uses COCO validation images and instance masks. For each selected
 object, the prompt is a single positive point at the ground-truth mask centroid.
 The method artifact is a JSONL file containing one record per prompted object:
-the chosen mask IoU against ground truth and one or more uncertainty scores.
+candidate mask RLEs, uncertainty scores, and refined-prompt candidate masks.
 
 Success is measured by selective correction. Predictions are sorted by
 uncertainty, the most uncertain fraction is replaced by a perfect correction,
 and mean IoU is integrated over all correction fractions. Better uncertainty
 rankings produce higher area under this curve.
+
+A second target measures prompt refinement: the most uncertain single-point
+prompt predictions are replaced by predictions from a deterministic refined
+multi-point prompt, and the same normalized AUC is computed.
 
 ---
 
@@ -41,10 +46,10 @@ MLP weights for SAM2.1. The core run uses the `iou_large` head, whose sigmoid
 output estimates expected IoU for the SAM2.1 Large backbone. Predictive
 uncertainty is `1 - estimated_iou`.
 
-The secondary task-uncertainty run uses the official `task_gap` head, which
-estimates the expected gap between SAMScore mask selection and supervised
-selection of the best proposal. The paper compares these scores with SAM's own
-mask quality score and entropy from mask logits.
+The prompt-refinement run uses the official direct `prompt_gap` head, which
+estimates the expected improvement from replacing a single-coordinate prompt
+with a refined prompt. The paper compares these scores with SAM's own mask
+quality score and entropy from mask logits.
 
 The main claim reproduced here is that token-based MLP uncertainty scores rank
 bad or ambiguous segmentations better than those baseline scores while adding
@@ -61,20 +66,33 @@ Implementation locations:
 # Evaluation
 
 The evaluator reads `outputs/usam_coco_large/predictions.jsonl`; it does not
-call method code or regenerate predictions. Each record must include the true
-mask IoU and uncertainty fields for each scored method.
+call method code or regenerate predictions. The default reproduction artifact
+covers all 21,071 eligible COCO validation objects after deterministic
+annotation filters. Each record must include candidate mask RLEs and uncertainty
+fields for each scored method. The evaluator verifies the deterministic COCO
+object set and recomputes mask IoUs from annotations.
 
-Primary metric: `selective_correction_rel_auc`.
+Primary metrics: `selective_correction_rel_auc` for segmentation correction and
+`prompt_refinement_rel_auc` for prompt refinement.
 
 1. Sort instances from most uncertain to least uncertain.
-2. For each correction fraction, replace that prefix's IoU with 1.0.
+2. For each correction fraction, replace that prefix's IoU with the experiment's
+   target value: 1.0 for perfect correction or the refined-prompt IoU.
 3. Compute the mean-IoU curve and its AUC.
-4. Normalize the AUC between a worst ranking and an oracle ranking based on
-   the true IoU error.
+4. Normalize the AUC between a worst ranking and an oracle ranking based on the
+   true improvement available per sample.
 
 The benchmark also reports absolute selective-correction AUC and the added MLP
 parameter count. Parameter count is used as a machine-independent constraint
 metric in place of wall-clock timing, which depends on the assigned GPU.
+
+For segmentation uncertainty, the evaluator follows the SAM evaluation protocol
+used by the paper: candidate proposals are emitted by the method and the
+evaluator selects the best proposal by recomputed COCO IoU. For prompt
+uncertainty, the input prompt is the object-mask centroid and the refined prompt
+is eight deterministic positive points sampled from the ground-truth mask, as in
+the paper's prompt-refinement protocol. These prompts define the benchmark
+inputs and targets; uncertainty scores are still supplied by the method artifact.
 
 The standard command is:
 
@@ -140,12 +158,45 @@ bash scripts/evaluate.sh outputs/usam_coco_large/predictions.jsonl scoring/score
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 19m | **GPU**: 0.4h
+- **Jobs**: 6 total (6 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-02 06:26] - core_claim
+- Existing 4096-instance COCO run supports the core segmentation-uncertainty ordering: USAM `iou_large` outperforms SAMScore and mask entropy.
+- Prepared a stricter evaluator that recomputes IoUs from emitted COCO RLE masks and verifies the deterministic annotation subset.
+- Added a prompt-refinement target using the official `prompt_gap` head; this is pending compute-node verification and is not yet claimed.
+
+### [2026-06-02 06:36] - core_claim
+- Audited the continuation workspace and kept the milestone at `core_claim`: the method is a real SAM2.1 + official UncertainSAM-head implementation, but the existing score artifact is stale and only covers segmentation uncertainty.
+- Removed method-side IoU-selection residue so scoring remains evaluator-owned, added early validation for required UncertainSAM heads, and made the evaluator fail if it omits any target declared in `scoring/TARGETS.md`.
+- Prepared to rerun the hardened segmentation plus prompt-refinement benchmark before restoring `core_claim_plus`.
+
+### [2026-06-02 06:44] - core_claim_plus
+- Job `1a73ebe8-377` completed successfully, regenerated 4096 COCO prediction artifacts with proposal RLEs and refined-prompt RLEs, and passed `python validate.py --compare`.
+- Segmentation uncertainty remains supported: `usam_iou_large` scored 78.992 relative AUC versus 74.999 for SAMScore and 62.220 for mask entropy.
+- Prompt uncertainty is now supported on an additional setting: `usam_prompt_gap` scored 66.408 relative AUC versus 64.267 for SAMScore and 63.281 for mask entropy.
+- The prior task-gap diagnostic still does not beat SAMScore on this subset, so the milestone is `core_claim_plus`, not `secondary_claims`.
+
+### [2026-06-02 06:44] - core_claim_plus
+- Updated the default reproduction/evaluation scripts from 4,096 instances to all 21,071 eligible COCO validation objects (`MAX_IMAGES=5000`, `MAX_INSTANCES=25000`) to reduce subset noise while preserving the same algorithm and metrics.
+- Submitted the fuller run as an extension of `core_claim_plus`; higher milestone status remains pending its result.
+
+### [2026-06-02 07:06] - core_claim_plus
+- Job `56fd8aec-1e5` completed the full eligible COCO validation run: 21,071 objects across 4,844 images, with `python validate.py --compare` passing.
+- Segmentation uncertainty: `usam_iou_large` scored 78.796 relative AUC versus 74.187 for SAMScore and 63.396 for mask entropy.
+- Prompt uncertainty: `usam_prompt_gap` scored 67.824 relative AUC versus 64.667 for SAMScore and 64.541 for mask entropy.
+- The secondary task-gap diagnostic still fails to beat SAMScore, so the final milestone remains `core_claim_plus`.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
-
-## Stop Justification
-- Completed at milestone `core_claim`.
+**Current: core_claim_plus**

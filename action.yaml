@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Run the fuller COCO benchmark over all 21,071 eligible validation objects with the hardened segmentation and prompt-refinement evaluator."
+notes: "Completed full eligible COCO validation reproduction: 21,071 objects, segmentation and prompt uncertainty targets both pass validation and beat SAMScore/entropy baselines; secondary task-gap claim remains unsupported."
