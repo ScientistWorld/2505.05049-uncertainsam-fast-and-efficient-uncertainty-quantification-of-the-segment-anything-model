@@ -19,3 +19,13 @@ single-point prompts that benefit most from replacement with a refined
 multi-point prompt.
 
 Also report `prompt_refinement_auc` and `added_uncertainty_params_M`.
+
+## coco_model_uncertainty_tiny_to_large_subset
+
+Optimize `model_selection_rel_auc` on a deterministic COCO validation subset.
+A higher value means the uncertainty score identifies Tiny-model predictions
+that benefit most from replacement with the Large-model prediction.
+
+Also report `model_selection_auc` and `added_uncertainty_params_M`. Improvements
+should preserve the Tiny-to-Large replacement protocol rather than changing the
+segmentation backbones.

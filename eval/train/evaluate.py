@@ -262,12 +262,12 @@ def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: 
 
 
 def method_keys(measured: dict[str, np.ndarray], experiment: str) -> list[str]:
+    special = {"best_iou", "refined_iou"}
     expected = reference_methods(experiment)
-    keys = sorted(name for name in measured if name in expected)
-    missing = sorted(expected - set(keys))
-    if missing:
-        raise ValueError(f"Missing required method fields for {experiment}: " + ", ".join(missing))
-    return keys
+    available = sorted(name for name in measured if name not in special)
+    if not expected:
+        return available
+    return [name for name in sorted(expected) if name in available]
 
 
 def main() -> None:

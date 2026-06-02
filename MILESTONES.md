@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-02 07:58] - core_claim_plus
+- Added a pending Tiny-to-Large model-uncertainty experiment following the paper's Table 1 setting with the official `model_gap` head.
+- Downloaded the verified SAM2.1 Tiny checkpoint and wired `scripts/run.sh` to regenerate method artifacts before evaluation.
+- Milestone remains `core_claim_plus` until the new GPU job finishes and the model-gap scores are validated.
+
 ### [2026-06-02 07:55] - core_claim_plus
 - Final verification job `bb100dab-5e6` completed successfully and passed `python validate.py --compare`.
 - Confirmed `scores.json`, `scores_train.json`, and `scores_test.json` use the same experiment and method keys as `scoring/reference.json`.

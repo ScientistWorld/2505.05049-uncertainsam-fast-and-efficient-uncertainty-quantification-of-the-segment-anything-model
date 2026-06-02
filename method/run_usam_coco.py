@@ -53,7 +53,10 @@ def prompt_from_mask(mask: np.ndarray) -> np.ndarray:
     ys, xs = np.nonzero(mask)
     if len(xs) == 0:
         raise ValueError("Cannot create a point prompt from an empty mask.")
-    return np.array([[float(xs.mean()), float(ys.mean())]], dtype=np.float32)
+    coords = np.stack([xs.astype(np.float32), ys.astype(np.float32)], axis=1)
+    center = coords.mean(axis=0)
+    nearest = coords[int(np.argmin(np.sum((coords - center) ** 2, axis=1)))]
+    return nearest[None, :].astype(np.float32)
 
 
 def refined_prompt_from_mask(mask: np.ndarray, num_points: int = 8, max_candidates: int = 4096) -> np.ndarray:
@@ -67,8 +70,8 @@ def refined_prompt_from_mask(mask: np.ndarray, num_points: int = 8, max_candidat
         keep = np.linspace(0, len(coords) - 1, max_candidates, dtype=np.int64)
         coords = coords[keep]
 
-    centroid = coords.mean(axis=0)
-    first = int(np.argmin(np.sum((coords - centroid) ** 2, axis=1)))
+    center = coords.mean(axis=0)
+    first = int(np.argmin(np.sum((coords - center) ** 2, axis=1)))
     selected = [first]
     min_dist = np.sum((coords - coords[first]) ** 2, axis=1)
     for _ in range(1, min(num_points, len(coords))):
@@ -84,7 +87,10 @@ def mean_binary_entropy(logits: np.ndarray) -> float:
     prob = 1.0 / (1.0 + np.exp(-clipped))
     eps = 1e-8
     entropy = -(prob * np.log2(prob + eps) + (1.0 - prob) * np.log2(1.0 - prob + eps))
-    return float(entropy.mean())
+    denom = float(prob.sum())
+    if denom <= eps:
+        return float(entropy.mean())
+    return float(np.sum((prob / denom) * entropy))
 
 
 def select_annotations(coco: COCO, max_images: int, max_instances: int, min_area: float) -> list[tuple[dict, list[dict]]]:

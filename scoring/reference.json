@@ -2,7 +2,7 @@
   "experiments": {
     "coco_segmentation_uncertainty_large_subset": {
       "description": "COCO validation segmentation uncertainty ranking with SAM2.1 Large; paper reports the Large-model COCO selective-correction AUC values.",
-      "weight": 0.55,
+      "weight": 0.4,
       "primary_metric": "selective_correction_rel_auc",
       "metrics": {
         "selective_correction_rel_auc": {
@@ -54,7 +54,7 @@
     },
     "coco_prompt_uncertainty_large_subset": {
       "description": "COCO validation prompt uncertainty ranking with SAM2.1 Large; paper Table 2 replaces single-point prompts with refined multi-point prompts for uncertain samples.",
-      "weight": 0.45,
+      "weight": 0.3,
       "primary_metric": "prompt_refinement_rel_auc",
       "metrics": {
         "prompt_refinement_rel_auc": {
@@ -100,6 +100,56 @@
           "type": "proposed",
           "prompt_refinement_rel_auc": 78.89,
           "prompt_refinement_auc": 75.039,
+          "added_uncertainty_params_M": 0.526
+        }
+      }
+    },
+    "coco_model_uncertainty_tiny_to_large_subset": {
+      "description": "COCO validation model uncertainty ranking; paper Table 1 replaces Tiny-model predictions with Large-model predictions for uncertain samples.",
+      "weight": 0.3,
+      "primary_metric": "model_selection_rel_auc",
+      "metrics": {
+        "model_selection_rel_auc": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Normalized AUC of mean IoU when replacing the highest-uncertainty Tiny-model predictions with Large-model predictions first."
+        },
+        "model_selection_auc": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Absolute Tiny-to-Large selective-replacement AUC in IoU-percent units."
+        },
+        "model_selection_rank_corr": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Spearman rank correlation between uncertainty scores and evaluator-recomputed Tiny-to-Large IoU gain."
+        },
+        "model_selection_top10_capture": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Fraction of oracle top-decile Tiny-to-Large gain captured by the method's top-decile uncertainty ranking."
+        },
+        "added_uncertainty_params_M": {
+          "higher_is_better": false,
+          "coefficient": -0.05,
+          "description": "Additional uncertainty-estimator parameters in millions, penalizing improvements that rely on much larger heads."
+        }
+      },
+      "results": {
+        "sam_score": {
+          "type": "baseline",
+          "model_selection_rel_auc": 57.97,
+          "added_uncertainty_params_M": 0.0
+        },
+        "mask_entropy": {
+          "type": "baseline",
+          "model_selection_rel_auc": 61.61,
+          "added_uncertainty_params_M": 0.0
+        },
+        "usam_model_gap": {
+          "type": "proposed",
+          "model_selection_rel_auc": 66.6,
+          "model_selection_auc": 74.408,
           "added_uncertainty_params_M": 0.526
         }
       }

@@ -20,3 +20,4 @@
 - [x] Audit continuation workspace and identify stale one-target score artifact.
 - [x] Run hardened two-target benchmark on the compute node.
 - [x] Complete all-eligible COCO validation run for the final packaged scores.
+- [ ] Run Tiny-to-Large model-uncertainty benchmark with the official model-gap head.

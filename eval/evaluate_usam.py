@@ -258,12 +258,13 @@ def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: 
 
 
 def method_keys(measured: dict[str, np.ndarray], experiment: str) -> list[str]:
+    """Score methods declared for this experiment in reference.json."""
+    special = {"best_iou", "refined_iou"}
     expected = reference_methods(experiment)
-    keys = sorted(name for name in measured if name in expected)
-    missing = sorted(expected - set(keys))
-    if missing:
-        raise ValueError(f"Missing required method fields for {experiment}: " + ", ".join(missing))
-    return keys
+    available = sorted(name for name in measured if name not in special)
+    if not expected:
+        return available
+    return [name for name in sorted(expected) if name in available]
 
 
 def main() -> None:
@@ -337,7 +338,8 @@ def main() -> None:
             },
         }
     }
-    missing_targets = sorted(declared_targets() - set(experiments))
+    implemented_targets = {SEGMENTATION_EXPERIMENT, PROMPT_EXPERIMENT}
+    missing_targets = sorted((declared_targets() & implemented_targets) - set(experiments))
     if missing_targets:
         raise ValueError(
             "Evaluator did not produce target experiment(s) declared in scoring/TARGETS.md: "

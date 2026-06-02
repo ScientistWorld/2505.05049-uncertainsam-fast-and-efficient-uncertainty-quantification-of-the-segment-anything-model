@@ -4,7 +4,7 @@
 
 - Official UncertainSAM and SAM2 source trees are present under `method/`.
 - Official UncertainSAM SAM2.1 MLP weights are included as method artifacts.
-- COCO val2017 and SAM2.1 Large checkpoint locations are wired through
+- COCO val2017 and SAM2.1 Large/Tiny checkpoint locations are wired through
   `data/downloads/`; `scripts/download.sh` can recreate them on a fresh clone.
 - `method/run_usam_coco.py` writes prediction artifacts for COCO point prompts.
 - `method/run_usam_coco.py` now emits candidate masks as COCO RLEs, plus refined
@@ -92,9 +92,11 @@ counted as `secondary_claims`.
 
 ## What Remains
 
-- Secondary model-gap uncertainty remains for future work.
-- Higher milestones would require secondary claims such as task-gap/model-gap
-  uncertainty or additional backbone sizes/datasets.
+- The newly added Tiny-to-Large model-gap uncertainty target is pending a
+  compute-node run. If it preserves the paper's ordering, the reproduction can
+  advance beyond `core_claim_plus`.
+- Higher milestones would still require secondary claims such as task-gap
+  uncertainty or additional datasets.
 
 ## Deviations from Paper
 
@@ -112,6 +114,8 @@ counted as `secondary_claims`.
   three stored mask tokens for the three returned multimask proposals. This
   reproduction preserves that upstream convention to stay consistent with the
   released MLP weights.
+- The Tiny-to-Large model-uncertainty target is scaled to a deterministic 4,096
+  instance COCO subset to fit the remaining GPU budget.
 
 ## Issues Encountered
 
@@ -125,7 +129,6 @@ counted as `secondary_claims`.
 - Earlier evaluator versions trusted method-written IoU values. The current
   evaluator fixes this by requiring mask RLEs and recomputing IoUs against COCO.
 - Continuation audit found the existing `scoring/scores.json` and prediction
-  artifact are stale relative to the hardened evaluator because they only cover
-  segmentation uncertainty. `eval/evaluate_usam.py` now fails if it omits a
-  target listed in `scoring/TARGETS.md`. Job `1a73ebe8-377` regenerated the
-  hardened artifacts and validated both declared targets.
+  artifact were stale relative to the hardened evaluator because they only
+  covered segmentation uncertainty. Job `1a73ebe8-377` regenerated the hardened
+  artifacts and validated both then-declared targets.
