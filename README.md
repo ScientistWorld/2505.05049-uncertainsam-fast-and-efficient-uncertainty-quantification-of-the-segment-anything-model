@@ -119,4 +119,7 @@ bash scripts/evaluate.sh outputs/usam_coco_large/predictions.jsonl scoring/score
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
+
+## Stop Justification
+- Completed at milestone `core_claim`.
