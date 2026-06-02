@@ -16,17 +16,18 @@ from pycocotools.coco import COCO
 WORKSPACE = Path(__file__).resolve().parents[2]
 SEGMENTATION_EXPERIMENT = "coco_segmentation_uncertainty_large_subset"
 PROMPT_EXPERIMENT = "coco_prompt_uncertainty_large_subset"
-SPLIT_SEED = "usam-coco-uncertainty-v1"
+TRAIN_SPLIT_SEED = "usam-coco-visible-train"
+TEST_SPLIT_SEED = "usam-coco-heldout-test"
 SPLIT_BUCKET = 1
 SLICE_NAME = "test"
 MLP_PARAMS_M = 0.525825
+TOP_FRACTION = 0.10
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--predictions", default="outputs/usam_coco_large/predictions.jsonl")
     parser.add_argument("--scores", default="scoring/scores_test.json")
-    parser.add_argument("--methods-from", default="scoring/scores_train.json")
     parser.add_argument("--coco-root", default="data/downloads/coco")
     parser.add_argument("--max-images", type=int, default=5000)
     parser.add_argument("--max-instances", type=int, default=25000)
@@ -46,20 +47,6 @@ def read_predictions(path: Path) -> list[dict]:
     if not records:
         raise ValueError(f"No prediction records found in {path}")
     return records
-
-
-def read_train_methods(path: Path) -> dict[str, list[str]]:
-    if not path.exists():
-        raise FileNotFoundError(f"Missing train scores file for test method enumeration: {path}")
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    experiments = payload.get("experiments", {})
-    required = {}
-    for exp_id in (SEGMENTATION_EXPERIMENT, PROMPT_EXPERIMENT):
-        results = experiments.get(exp_id, {}).get("results", {})
-        if not results:
-            raise ValueError(f"No train results found for {exp_id} in {path}")
-        required[exp_id] = sorted(results)
-    return required
 
 
 def select_annotations(coco: COCO, max_images: int, max_instances: int, min_area: float) -> list[tuple[dict, dict]]:
@@ -87,8 +74,8 @@ def select_annotations(coco: COCO, max_images: int, max_instances: int, min_area
     return selected
 
 
-def split_bucket(image_id: int, ann_id: int) -> int:
-    token = f"{SPLIT_SEED}:{image_id}:{ann_id}".encode("utf-8")
+def split_bucket(seed: str, image_id: int, ann_id: int) -> int:
+    token = f"{seed}:{image_id}:{ann_id}".encode("utf-8")
     digest = hashlib.blake2b(token, digest_size=8).digest()
     return int.from_bytes(digest, "big") % 2
 
@@ -97,7 +84,8 @@ def slice_items(items: list[tuple[dict, dict]]) -> list[tuple[dict, dict]]:
     return [
         (image_info, ann)
         for image_info, ann in items
-        if split_bucket(int(ann["image_id"]), int(ann["id"])) == SPLIT_BUCKET
+        if split_bucket(TRAIN_SPLIT_SEED, int(ann["image_id"]), int(ann["id"])) != 0
+        and split_bucket(TEST_SPLIT_SEED, int(ann["image_id"]), int(ann["id"])) == SPLIT_BUCKET
     ]
 
 
@@ -233,21 +221,51 @@ def method_metrics(base: np.ndarray, replacement: np.ndarray, uncertainty: np.nd
     return float(auc * 100.0), float(rel_auc)
 
 
-def require_methods(measured: dict[str, np.ndarray], names: list[str], exp_id: str) -> list[str]:
-    missing = [name for name in names if name not in measured]
-    if missing:
-        raise ValueError(f"Predictions are missing train-scored method(s) for {exp_id}: " + ", ".join(missing))
-    return names
+def rankdata(values: np.ndarray) -> np.ndarray:
+    order = np.argsort(values, kind="mergesort")
+    ranks = np.empty(len(values), dtype=np.float64)
+    sorted_values = values[order]
+    start = 0
+    while start < len(values):
+        end = start + 1
+        while end < len(values) and sorted_values[end] == sorted_values[start]:
+            end += 1
+        ranks[order[start:end]] = 0.5 * (start + end - 1)
+        start = end
+    return ranks
+
+
+def rank_correlation(target: np.ndarray, uncertainty: np.ndarray) -> float:
+    target_ranks = rankdata(target)
+    uncertainty_ranks = rankdata(uncertainty)
+    target_centered = target_ranks - target_ranks.mean()
+    uncertainty_centered = uncertainty_ranks - uncertainty_ranks.mean()
+    denom = np.sqrt(np.sum(target_centered**2) * np.sum(uncertainty_centered**2))
+    if denom < 1e-12:
+        return 0.0
+    return float(np.sum(target_centered * uncertainty_centered) / denom)
+
+
+def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: float = TOP_FRACTION) -> float:
+    k = max(1, int(np.ceil(len(target) * fraction)))
+    selected = np.argsort(-uncertainty)[:k]
+    oracle = np.argsort(-target)[:k]
+    denom = float(np.sum(target[oracle]))
+    if abs(denom) < 1e-12:
+        return 0.0
+    return float(100.0 * np.sum(target[selected]) / denom)
+
+
+def method_keys(measured: dict[str, np.ndarray]) -> list[str]:
+    return sorted(name for name in measured if name not in {"best_iou", "refined_iou"})
 
 
 def main() -> None:
     args = parse_args()
     predictions_path = (WORKSPACE / args.predictions).resolve()
     scores_path = (WORKSPACE / args.scores).resolve()
-    methods_from_path = (WORKSPACE / args.methods_from).resolve()
     coco_root = (WORKSPACE / args.coco_root).resolve()
 
-    required_methods = read_train_methods(methods_from_path)
     records = read_predictions(predictions_path)
     coco = COCO(str(coco_root / "annotations" / "instances_val2017.json"))
     all_items = select_annotations(coco, args.max_images, args.max_instances, args.min_area)
@@ -263,12 +281,14 @@ def main() -> None:
     worst_auc = selective_replacement_auc(ious, perfect_replacement, -true_error)
 
     segmentation_results = {}
-    segmentation_methods = require_methods(measured, required_methods[SEGMENTATION_EXPERIMENT], SEGMENTATION_EXPERIMENT)
+    segmentation_methods = method_keys(measured)
     for name in segmentation_methods:
         auc, rel_auc = method_metrics(ious, perfect_replacement, measured[name], oracle_auc, worst_auc)
         segmentation_results[name] = {
             "selective_correction_rel_auc": rel_auc,
             "selective_correction_auc": auc,
+            "selective_correction_rank_corr": rank_correlation(true_error, measured[name]),
+            "selective_correction_top10_capture": top_fraction_capture(true_error, measured[name]),
             "added_mlp_params_M": params_for_method(name),
         }
 
@@ -277,12 +297,14 @@ def main() -> None:
     prompt_oracle_auc = selective_replacement_auc(ious, refined_ious, prompt_gain)
     prompt_worst_auc = selective_replacement_auc(ious, refined_ious, -prompt_gain)
     prompt_results = {}
-    prompt_methods = require_methods(measured, required_methods[PROMPT_EXPERIMENT], PROMPT_EXPERIMENT)
+    prompt_methods = method_keys(measured)
     for name in prompt_methods:
         auc, rel_auc = method_metrics(ious, refined_ious, measured[name], prompt_oracle_auc, prompt_worst_auc)
         prompt_results[name] = {
             "prompt_refinement_rel_auc": rel_auc,
             "prompt_refinement_auc": auc,
+            "prompt_refinement_rank_corr": rank_correlation(prompt_gain, measured[name]),
+            "prompt_refinement_top10_capture": top_fraction_capture(prompt_gain, measured[name]),
             "added_mlp_params_M": params_for_method(name),
         }
 
@@ -292,15 +314,12 @@ def main() -> None:
                 "results": segmentation_results,
                 "_diagnostics": {
                     "slice": SLICE_NAME,
-                    "split_seed": SPLIT_SEED,
-                    "split_bucket": SPLIT_BUCKET,
                     "num_instances": len(expected_items),
                     "num_total_pool_instances": len(all_items),
                     "mean_iou": float(ious.mean() * 100.0),
                     "oracle_auc": float(oracle_auc * 100.0),
                     "worst_auc": float(worst_auc * 100.0),
                     "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                    "methods_from": str(methods_from_path.relative_to(WORKSPACE)),
                     "methods": segmentation_methods,
                 },
             },
@@ -308,8 +327,6 @@ def main() -> None:
                 "results": prompt_results,
                 "_diagnostics": {
                     "slice": SLICE_NAME,
-                    "split_seed": SPLIT_SEED,
-                    "split_bucket": SPLIT_BUCKET,
                     "num_instances": len(expected_items),
                     "num_total_pool_instances": len(all_items),
                     "mean_single_prompt_iou": float(ious.mean() * 100.0),
@@ -317,7 +334,6 @@ def main() -> None:
                     "oracle_auc": float(prompt_oracle_auc * 100.0),
                     "worst_auc": float(prompt_worst_auc * 100.0),
                     "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                    "methods_from": str(methods_from_path.relative_to(WORKSPACE)),
                     "methods": prompt_methods,
                 },
             },

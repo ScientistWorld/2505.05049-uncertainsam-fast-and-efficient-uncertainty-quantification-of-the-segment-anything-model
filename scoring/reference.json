@@ -7,15 +7,28 @@
       "metrics": {
         "selective_correction_rel_auc": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Normalized AUC of mean IoU when replacing the highest-uncertainty masks first."
         },
         "selective_correction_auc": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.25,
+          "description": "Absolute selective-correction AUC in IoU-percent units."
+        },
+        "selective_correction_rank_corr": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Spearman rank correlation between uncertainty scores and evaluator-recomputed mask error."
+        },
+        "selective_correction_top10_capture": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Fraction of oracle top-decile mask-error mass captured by the method's top-decile uncertainty ranking."
         },
         "added_mlp_params_M": {
           "higher_is_better": false,
-          "coefficient": -0.05
+          "coefficient": -0.05,
+          "description": "Additional uncertainty-head parameters in millions, penalizing improvements that rely on much larger heads."
         }
       },
       "results": {
@@ -46,15 +59,28 @@
       "metrics": {
         "prompt_refinement_rel_auc": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Normalized AUC of mean IoU when replacing the highest-uncertainty single-point prompts with refined prompts first."
         },
         "prompt_refinement_auc": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.25,
+          "description": "Absolute prompt-refinement AUC in IoU-percent units."
+        },
+        "prompt_refinement_rank_corr": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Spearman rank correlation between uncertainty scores and evaluator-recomputed refined-prompt IoU gain."
+        },
+        "prompt_refinement_top10_capture": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Fraction of oracle top-decile refined-prompt gain captured by the method's top-decile uncertainty ranking."
         },
         "added_mlp_params_M": {
           "higher_is_better": false,
-          "coefficient": -0.05
+          "coefficient": -0.05,
+          "description": "Additional uncertainty-head parameters in millions, penalizing improvements that rely on much larger heads."
         }
       },
       "results": {
