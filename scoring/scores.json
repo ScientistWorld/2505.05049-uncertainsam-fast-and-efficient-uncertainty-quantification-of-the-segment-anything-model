@@ -1,5 +1,32 @@
 {
   "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_refined_prompt_iou": 82.70428825623226,
+        "mean_single_prompt_iou": 78.3304183416994,
+        "num_instances": 4096,
+        "oracle_auc": 83.69297921208135,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "worst_auc": 77.34172738585032
+      },
+      "results": {
+        "mask_entropy": {
+          "added_mlp_params_M": 0.0,
+          "prompt_refinement_auc": 81.36083988831359,
+          "prompt_refinement_rel_auc": 63.280635257826034
+        },
+        "sam_score": {
+          "added_mlp_params_M": 0.0,
+          "prompt_refinement_auc": 81.42350899877059,
+          "prompt_refinement_rel_auc": 64.26735586301704
+        },
+        "usam_prompt_gap": {
+          "added_mlp_params_M": 0.525825,
+          "prompt_refinement_auc": 81.55945085503447,
+          "prompt_refinement_rel_auc": 66.40775054399049
+        }
+      }
+    },
     "coco_segmentation_uncertainty_large_subset": {
       "_diagnostics": {
         "mean_iou": 78.3304183416994,
