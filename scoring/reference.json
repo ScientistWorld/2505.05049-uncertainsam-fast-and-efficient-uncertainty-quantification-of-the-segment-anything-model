@@ -2,7 +2,7 @@
   "experiments": {
     "coco_segmentation_uncertainty_large_subset": {
       "description": "COCO validation segmentation uncertainty ranking with SAM2.1 Large; paper reports the Large-model COCO selective-correction AUC values.",
-      "weight": 1.0,
+      "weight": 0.55,
       "primary_metric": "selective_correction_rel_auc",
       "metrics": {
         "selective_correction_rel_auc": {
@@ -35,6 +35,45 @@
           "type": "proposed",
           "selective_correction_rel_auc": 90.01,
           "selective_correction_auc": 91.71,
+          "added_mlp_params_M": 0.526
+        }
+      }
+    },
+    "coco_task_uncertainty_large_subset": {
+      "description": "COCO validation task uncertainty ranking with SAM2.1 Large; paper Table 3 replaces SAMScore-selected masks with the best proposal for uncertain samples.",
+      "weight": 0.45,
+      "primary_metric": "task_supervision_rel_auc",
+      "metrics": {
+        "task_supervision_rel_auc": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "task_supervision_auc": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "added_mlp_params_M": {
+          "higher_is_better": false,
+          "coefficient": -0.05
+        }
+      },
+      "results": {
+        "sam_score": {
+          "type": "baseline",
+          "task_supervision_rel_auc": 64.09,
+          "task_supervision_auc": 67.273,
+          "added_mlp_params_M": 0.0
+        },
+        "mask_entropy": {
+          "type": "baseline",
+          "task_supervision_rel_auc": 74.56,
+          "task_supervision_auc": 68.253,
+          "added_mlp_params_M": 0.0
+        },
+        "usam_task_gap": {
+          "type": "proposed",
+          "task_supervision_rel_auc": 94.87,
+          "task_supervision_auc": 70.155,
           "added_mlp_params_M": 0.526
         }
       }

@@ -144,8 +144,10 @@ def main() -> None:
                 pred_bool = masks_np > predictor.mask_threshold
                 ious = np.array([mask_iou(mask, gt) for mask in pred_bool], dtype=np.float64)
                 chosen = int(np.argmax(ious))
+                sam_selected = int(np.argmax(sam_scores_np))
 
                 iou_large = np.asarray(mlp_scores["iou_large"], dtype=np.float64).reshape(-1)
+                task_gap = np.asarray(mlp_scores["task_gap"], dtype=np.float64).reshape(-1)
                 entropy_scores = np.array([mean_binary_entropy(logit) for logit in logits_np], dtype=np.float64)
                 record = {
                     "image_id": int(image_info["id"]),
@@ -160,6 +162,15 @@ def main() -> None:
                     "uncertainty_sam_score": float(1.0 - sam_scores_np[chosen]),
                     "uncertainty_mask_entropy": float(entropy_scores[chosen]),
                     "uncertainty_usam_iou_large": float(1.0 - iou_large[chosen]),
+                    "sam_selected_mask": sam_selected,
+                    "sam_selected_iou": float(ious[sam_selected]),
+                    "sam_selected_sam_score": float(sam_scores_np[sam_selected]),
+                    "sam_selected_mask_entropy": float(entropy_scores[sam_selected]),
+                    "sam_selected_task_gap": float(task_gap[sam_selected]),
+                    "best_proposal_iou": float(ious[chosen]),
+                    "uncertainty_task_sam_score": float(1.0 - sam_scores_np[sam_selected]),
+                    "uncertainty_task_mask_entropy": float(entropy_scores[sam_selected]),
+                    "uncertainty_usam_task_gap": float(task_gap[sam_selected]),
                     "num_proposals": int(len(ious)),
                 }
                 records.append(record)
