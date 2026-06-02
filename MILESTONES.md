@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -13,3 +13,13 @@
 - Audited the continuation workspace and kept the milestone at `core_claim`: the method is a real SAM2.1 + official UncertainSAM-head implementation, but the existing score artifact is stale and only covers segmentation uncertainty.
 - Removed method-side IoU-selection residue so scoring remains evaluator-owned, added early validation for required UncertainSAM heads, and made the evaluator fail if it omits any target declared in `scoring/TARGETS.md`.
 - Prepared to rerun the hardened segmentation plus prompt-refinement benchmark before restoring `core_claim_plus`.
+
+### [2026-06-02 06:44] - core_claim_plus
+- Job `1a73ebe8-377` completed successfully, regenerated 4096 COCO prediction artifacts with proposal RLEs and refined-prompt RLEs, and passed `python validate.py --compare`.
+- Segmentation uncertainty remains supported: `usam_iou_large` scored 78.992 relative AUC versus 74.999 for SAMScore and 62.220 for mask entropy.
+- Prompt uncertainty is now supported on an additional setting: `usam_prompt_gap` scored 66.408 relative AUC versus 64.267 for SAMScore and 63.281 for mask entropy.
+- The prior task-gap diagnostic still does not beat SAMScore on this subset, so the milestone is `core_claim_plus`, not `secondary_claims`.
+
+### [2026-06-02 06:44] - core_claim_plus
+- Updated the default reproduction/evaluation scripts from 4,096 instances to all 21,071 eligible COCO validation objects (`MAX_IMAGES=5000`, `MAX_INSTANCES=25000`) to reduce subset noise while preserving the same algorithm and metrics.
+- Submitted the fuller run as an extension of `core_claim_plus`; higher milestone status remains pending its result.

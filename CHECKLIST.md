@@ -18,4 +18,4 @@
 - [x] Harden evaluator to recompute IoUs from method-emitted masks.
 - [x] Add COCO prompt-refinement target using the official prompt-gap head.
 - [x] Audit continuation workspace and identify stale one-target score artifact.
-- [ ] Run hardened two-target benchmark on the compute node.
+- [x] Run hardened two-target benchmark on the compute node.
