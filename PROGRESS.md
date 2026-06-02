@@ -53,6 +53,28 @@ The prompt-gap result is below the paper's full reported value of 78.890, but
 the official UncertainSAM prompt-gap head still beats both baselines on this
 subset. Together with the segmentation result, this restores `core_claim_plus`.
 
+The default reproduction now also completed on all 21,071 eligible COCO
+validation objects after the configured area and annotation filters. Job
+`56fd8aec-1e5` generated the full artifact in
+`outputs/usam_coco_large/predictions.jsonl`, evaluated both targets, and passed
+`python validate.py --compare`.
+
+Segmentation uncertainty on the full eligible run:
+
+- `usam_iou_large`: 78.796 relative AUC, 91.956 absolute AUC
+- `sam_score`: 74.187 relative AUC, 91.479 absolute AUC
+- `mask_entropy`: 63.396 relative AUC, 90.361 absolute AUC
+
+Prompt-refinement uncertainty on the full eligible run:
+
+- `usam_prompt_gap`: 67.824 relative AUC, 81.484 absolute AUC
+- `sam_score`: 64.667 relative AUC, 81.273 absolute AUC
+- `mask_entropy`: 64.541 relative AUC, 81.265 absolute AUC
+
+This is the final packaged `core_claim_plus` result: the official UncertainSAM
+segmentation and prompt uncertainty heads both outperform SAMScore and entropy
+baselines while adding only the small MLP head.
+
 A secondary task-uncertainty diagnostic run also completed on the same 4096
 COCO instances. It evaluated the paper's task-supervision setup: start from the
 mask chosen by SAMScore and selectively replace uncertain samples with the best
@@ -71,9 +93,6 @@ counted as `secondary_claims`.
 ## What Remains
 
 - Secondary model-gap uncertainty remains for future work.
-- A fuller COCO validation run over all 21,071 eligible objects is now prepared
-  as the default `scripts/reproduce.sh` path. This should reduce subset noise
-  relative to the completed 4,096-instance run.
 - Higher milestones would require secondary claims such as task-gap/model-gap
   uncertainty or additional backbone sizes/datasets.
 
@@ -82,9 +101,10 @@ counted as `secondary_claims`.
 - The first completed job used a small deterministic COCO subset to stay within
   a test-node smoke run. The method itself was unchanged: frozen SAM2.1 Large
   plus the official UncertainSAM token MLP head.
-- The completed `core_claim_plus` scores use a deterministic 4,096-instance
-  subset. A fuller all-eligible-object COCO validation run is being attempted
-  with the same method and evaluator.
+- The completed `core_claim_plus` scores use all 21,071 eligible COCO
+  validation objects under the reproduction's deterministic annotation filters.
+  This is still smaller than all possible COCO annotations because tiny,
+  invalid, and crowd objects are excluded for stable point-prompt evaluation.
 - The score uses parameter count as the constraint metric instead of wall-clock
   runtime, following the benchmark instruction to avoid hardware-dependent
   speed metrics.
@@ -95,11 +115,9 @@ counted as `secondary_claims`.
 
 ## Issues Encountered
 
-- The 4096-instance subset preserves the ordering but remains below the paper's
-  full-COCO USAM relative AUC. The prompt-refinement subset also preserves the
-  proposed-vs-baseline ordering but is below the paper's full reported relative
-  AUC. The current milestone is therefore `core_claim_plus`, not
-  `secondary_claims`.
+- The all-eligible-object run preserves the segmentation and prompt-uncertainty
+  ordering but remains below the paper's full reported relative AUC values. The
+  current milestone is therefore `core_claim_plus`, not `secondary_claims`.
 - The task-gap secondary experiment ran successfully, but `usam_task_gap`
   reached 64.510 relative AUC versus 73.008 for SAMScore on this subset. Since
   it does not support the paper's Table 3 ordering, it is not used to advance

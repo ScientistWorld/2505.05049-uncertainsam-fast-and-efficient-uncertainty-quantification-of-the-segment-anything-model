@@ -1,9 +1,11 @@
 # Evaluation
 
 The evaluator reads `outputs/usam_coco_large/predictions.jsonl`; it does not
-call method code or regenerate predictions. Each record must include candidate
-mask RLEs and uncertainty fields for each scored method. The evaluator verifies
-the deterministic COCO subset and recomputes mask IoUs from annotations.
+call method code or regenerate predictions. The default reproduction artifact
+covers all 21,071 eligible COCO validation objects after deterministic
+annotation filters. Each record must include candidate mask RLEs and uncertainty
+fields for each scored method. The evaluator verifies the deterministic COCO
+object set and recomputes mask IoUs from annotations.
 
 Primary metrics: `selective_correction_rel_auc` for segmentation correction and
 `prompt_refinement_rel_auc` for prompt refinement.

@@ -23,3 +23,9 @@
 ### [2026-06-02 06:44] - core_claim_plus
 - Updated the default reproduction/evaluation scripts from 4,096 instances to all 21,071 eligible COCO validation objects (`MAX_IMAGES=5000`, `MAX_INSTANCES=25000`) to reduce subset noise while preserving the same algorithm and metrics.
 - Submitted the fuller run as an extension of `core_claim_plus`; higher milestone status remains pending its result.
+
+### [2026-06-02 07:06] - core_claim_plus
+- Job `56fd8aec-1e5` completed the full eligible COCO validation run: 21,071 objects across 4,844 images, with `python validate.py --compare` passing.
+- Segmentation uncertainty: `usam_iou_large` scored 78.796 relative AUC versus 74.187 for SAMScore and 63.396 for mask entropy.
+- Prompt uncertainty: `usam_prompt_gap` scored 67.824 relative AUC versus 64.667 for SAMScore and 64.541 for mask entropy.
+- The secondary task-gap diagnostic still fails to beat SAMScore, so the final milestone remains `core_claim_plus`.
