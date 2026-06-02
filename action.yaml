@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh against outputs/usam_coco_large/predictions.jsonl; populate split scores."
+notes: "Rerun split scoring after filtering each experiment to its reference-declared benchmark methods."

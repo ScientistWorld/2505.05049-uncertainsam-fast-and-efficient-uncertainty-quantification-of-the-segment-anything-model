@@ -21,6 +21,8 @@ SPLIT_BUCKET = 0
 SLICE_NAME = "train"
 MLP_PARAMS_M = 0.525825
 TOP_FRACTION = 0.10
+SEGMENTATION_METHODS = {"mask_entropy", "sam_score", "usam_iou_large"}
+PROMPT_METHODS = {"mask_entropy", "sam_score", "usam_prompt_gap"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -254,8 +256,12 @@ def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: 
     return float(100.0 * np.sum(target[selected]) / denom)
 
 
-def method_keys(measured: dict[str, np.ndarray]) -> list[str]:
-    return sorted(name for name in measured if name not in {"best_iou", "refined_iou"})
+def method_keys(measured: dict[str, np.ndarray], allowed: set[str]) -> list[str]:
+    keys = sorted(name for name in measured if name in allowed)
+    missing = sorted(allowed - set(keys))
+    if missing:
+        raise ValueError("Missing required benchmark method fields: " + ", ".join(missing))
+    return keys
 
 
 def main() -> None:
@@ -279,7 +285,8 @@ def main() -> None:
     worst_auc = selective_replacement_auc(ious, perfect_replacement, -true_error)
 
     segmentation_results = {}
-    for name in method_keys(measured):
+    segmentation_methods = method_keys(measured, SEGMENTATION_METHODS)
+    for name in segmentation_methods:
         auc, rel_auc = method_metrics(ious, perfect_replacement, measured[name], oracle_auc, worst_auc)
         segmentation_results[name] = {
             "selective_correction_rel_auc": rel_auc,
@@ -294,7 +301,8 @@ def main() -> None:
     prompt_oracle_auc = selective_replacement_auc(ious, refined_ious, prompt_gain)
     prompt_worst_auc = selective_replacement_auc(ious, refined_ious, -prompt_gain)
     prompt_results = {}
-    for name in method_keys(measured):
+    prompt_methods = method_keys(measured, PROMPT_METHODS)
+    for name in prompt_methods:
         auc, rel_auc = method_metrics(ious, refined_ious, measured[name], prompt_oracle_auc, prompt_worst_auc)
         prompt_results[name] = {
             "prompt_refinement_rel_auc": rel_auc,
@@ -316,7 +324,7 @@ def main() -> None:
                     "oracle_auc": float(oracle_auc * 100.0),
                     "worst_auc": float(worst_auc * 100.0),
                     "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                    "methods": method_keys(measured),
+                    "methods": segmentation_methods,
                 },
             },
             PROMPT_EXPERIMENT: {
@@ -330,7 +338,7 @@ def main() -> None:
                     "oracle_auc": float(prompt_oracle_auc * 100.0),
                     "worst_auc": float(prompt_worst_auc * 100.0),
                     "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                    "methods": method_keys(measured),
+                    "methods": prompt_methods,
                 },
             },
         }
