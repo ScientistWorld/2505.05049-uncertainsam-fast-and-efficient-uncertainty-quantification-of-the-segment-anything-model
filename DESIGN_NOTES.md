@@ -20,6 +20,8 @@ Static checks run:
 
 Runtime concerns for the runner iteration:
 
-- I did not run Python evaluators or compute scores in this design-only pass. The next runner should verify that the hidden test slice is large enough after excluding train items and applying the second hash; it should be roughly half of the non-train half under the current deterministic filter.
-- `prompt_refinement_top10_capture` can be sensitive if the refined-prompt top-decile gain denominator is small or contains many ties. The evaluator guards against zero denominators, but the next runner should inspect whether this metric saturates or becomes noisy.
-- The evaluator still requires candidate uncertainty fields to be present on every scored record in a slice. That is intentional for a stable method interface, but future methods must emit complete per-proposal score arrays.
+- Completed CPU scoring runs for both split slices. The final accepted run scored 10,558 train instances and 5,243 held-out test instances from `outputs/usam_coco_large/predictions.jsonl`.
+- The first runtime pass showed that the evaluator emitted cross-task candidate fields not declared in `scoring/reference.json`. The scorer now filters each experiment to its declared benchmark methods and fails loudly if a required method field is missing.
+- Final primary train/test scores are close but not identical: segmentation `usam_iou_large` selective-correction relative AUC is 79.449 train vs 78.140 test; prompt `usam_prompt_gap` prompt-refinement relative AUC is 67.813 train vs 67.729 test.
+- The ranking-triangulation metrics did not saturate. For example, proposed top-10 capture is 62.130 train vs 60.524 test for segmentation and 36.390 train vs 35.798 test for prompt refinement.
+- `python validate.py --post-design` passes after the final scoring run.
