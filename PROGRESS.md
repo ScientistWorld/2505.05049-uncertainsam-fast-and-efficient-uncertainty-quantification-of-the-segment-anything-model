@@ -11,20 +11,28 @@
 
 ## Results Achieved
 
-No compute-node result has completed yet. The pending job runs a 16-instance
-COCO smoke reproduction and writes `scoring/scores.json`.
+The first compute-node run completed successfully on 16 COCO validation
+instances. Relative selective-correction AUC:
+
+- `usam_iou_large`: 75.109
+- `sam_score`: 49.578
+- `mask_entropy`: 35.397
+
+This supports the core claim on a small subset: the official UncertainSAM MLP
+uncertainty ranking outperformed both SAM score and entropy baselines.
 
 ## What Remains
 
-- Run the GPU smoke job and inspect `scoring/scores.json`.
-- If the method completes and UncertainSAM ranks uncertain masks above the
-  baselines on the subset, update the milestone to `core_claim`.
-- Expand the subset if the first run is too noisy.
+- Expand to a 256-instance COCO subset to reduce variance.
+- If the larger run preserves the ranking advantage, update the milestone to
+  `core_claim_plus`.
+- Consider adding model/prompt/task-gap heads if budget remains after the
+  larger core experiment.
 
 ## Deviations from Paper
 
-- The first submitted job uses a small deterministic COCO subset to stay within
-  a test-node smoke run. The method itself is unchanged: frozen SAM2.1 Large
+- The first completed job used a small deterministic COCO subset to stay within
+  a test-node smoke run. The method itself was unchanged: frozen SAM2.1 Large
   plus the official UncertainSAM token MLP head.
 - The score uses parameter count as the constraint metric instead of wall-clock
   runtime, following the benchmark instruction to avoid hardware-dependent
@@ -32,4 +40,5 @@ COCO smoke reproduction and writes `scoring/scores.json`.
 
 ## Issues Encountered
 
-- None blocking so far.
+- The initial subset is small and noisy, so a larger 256-instance run is being
+  submitted before claiming broader coverage.

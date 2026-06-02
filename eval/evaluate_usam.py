@@ -46,7 +46,7 @@ def selective_correction_auc(ious: np.ndarray, uncertainty: np.ndarray) -> float
     for idx in order:
         corrected[idx] = 1.0
         ys.append(float(corrected.mean()))
-    return float(np.trapz(np.asarray(ys), xs))
+    return float(np.trapezoid(np.asarray(ys), xs))
 
 
 def method_metrics(ious: np.ndarray, uncertainty: np.ndarray, oracle_auc: float, worst_auc: float) -> tuple[float, float]:
