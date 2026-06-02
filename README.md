@@ -41,10 +41,14 @@ MLP weights for SAM2.1. The core run uses the `iou_large` head, whose sigmoid
 output estimates expected IoU for the SAM2.1 Large backbone. Predictive
 uncertainty is `1 - estimated_iou`.
 
-The paper compares this score with SAM's own mask quality score and entropy
-from mask logits. The main claim reproduced here is that the token-based MLP
-uncertainty score ranks bad segmentations better than those baseline scores
-while adding only a small deterministic head to the frozen SAM2 model.
+The secondary task-uncertainty run uses the official `task_gap` head, which
+estimates the expected gap between SAMScore mask selection and supervised
+selection of the best proposal. The paper compares these scores with SAM's own
+mask quality score and entropy from mask logits.
+
+The main claim reproduced here is that token-based MLP uncertainty scores rank
+bad or ambiguous segmentations better than those baseline scores while adding
+only a small deterministic head to the frozen SAM2 model.
 
 Implementation locations:
 
@@ -114,12 +118,34 @@ bash scripts/evaluate.sh outputs/usam_coco_large/predictions.jsonl scoring/score
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 3m | **GPU**: 0.1h
+- **Jobs**: 4 total (4 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-02 06:08] - core_claim
+- Ran the official UncertainSAM SAM2.1 Large MLP head on COCO validation point-prompt artifacts.
+- Verified that the token-MLP uncertainty ranking outperformed SAM score and mask entropy baselines.
+
+### [2026-06-02 06:12] - core_claim_plus
+- Expanded the COCO validation run to 4096 object instances.
+- Reproduced the main ordering: `usam_iou_large` achieved 78.992 relative AUC and 92.105 absolute AUC, above `sam_score` and `mask_entropy`.
+
+### [2026-06-02 06:19] - core_claim_plus
+- Added and ran the COCO task-uncertainty experiment with the official `task_gap` head.
+- The task-gap run completed, but did not reproduce the paper's Table 3 ordering on the deterministic subset, so the milestone remains `core_claim_plus`.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.
