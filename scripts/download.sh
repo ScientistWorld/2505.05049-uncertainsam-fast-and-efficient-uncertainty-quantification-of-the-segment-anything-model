@@ -4,7 +4,10 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+cd "${REPO_ROOT}"
 mkdir -p data/downloads/coco
 
 if [ ! -f data/downloads/sam2.1_hiera_large.pt ]; then
