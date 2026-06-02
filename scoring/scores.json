@@ -1,0 +1,30 @@
+{
+  "experiments": {
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_iou": 79.07821261163689,
+        "num_instances": 16,
+        "oracle_auc": 94.61142038352918,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "worst_auc": 84.4667922281077
+      },
+      "results": {
+        "mask_entropy": {
+          "added_mlp_params_M": 0.0,
+          "selective_correction_auc": 88.05767159492802,
+          "selective_correction_rel_auc": 35.39685547667197
+        },
+        "sam_score": {
+          "added_mlp_params_M": 0.0,
+          "selective_correction_auc": 89.49625568250532,
+          "selective_correction_rel_auc": 49.57760281937763
+        },
+        "usam_iou_large": {
+          "added_mlp_params_M": 0.525825,
+          "selective_correction_auc": 92.0863431290655,
+          "selective_correction_rel_auc": 75.10921824064852
+        }
+      }
+    }
+  }
+}
