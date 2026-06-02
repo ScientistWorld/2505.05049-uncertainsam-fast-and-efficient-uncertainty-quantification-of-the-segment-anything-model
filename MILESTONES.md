@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-06-02 07:55] - core_claim_plus
+- Final verification job `bb100dab-5e6` completed successfully and passed `python validate.py --compare`.
+- Confirmed `scores.json`, `scores_train.json`, and `scores_test.json` use the same experiment and method keys as `scoring/reference.json`.
+- Wrote `VERIFICATION.md`; milestone remains `core_claim_plus` with the limitation that the gym covers COCO validation and two core uncertainty settings rather than the full paper matrix.
+
 ### [2026-06-02 06:26] - core_claim
 - Existing 4096-instance COCO run supports the core segmentation-uncertainty ordering: USAM `iou_large` outperforms SAMScore and mask entropy.
 - Prepared a stricter evaluator that recomputes IoUs from emitted COCO RLE masks and verifies the deterministic annotation subset.
