@@ -1,17 +1,17 @@
-# Problem Definition
+# Problem
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+The task is to estimate uncertainty for object masks produced by Segment
+Anything on natural images. Given an image and a point prompt for an object,
+the system returns one or more candidate masks. A useful uncertainty score
+should rank failed or low-IoU masks above reliable masks so that a downstream
+system can spend correction effort on the most problematic predictions.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+The benchmark uses COCO validation images and instance masks. For each selected
+object, the prompt is a single positive point at the ground-truth mask centroid.
+The method artifact is a JSONL file containing one record per prompted object:
+the chosen mask IoU against ground truth and one or more uncertainty scores.
 
-## Research Question
-
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
-
-## Why It Matters
-
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
-
-## Success Criteria
-
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+Success is measured by selective correction. Predictions are sorted by
+uncertainty, the most uncertain fraction is replaced by a perfect correction,
+and mean IoU is integrated over all correction fractions. Better uncertainty
+rankings produce higher area under this curve.

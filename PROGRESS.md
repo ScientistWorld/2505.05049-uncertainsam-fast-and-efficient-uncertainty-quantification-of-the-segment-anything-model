@@ -2,36 +2,34 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Official UncertainSAM and SAM2 source trees are present under `method/`.
+- Official UncertainSAM SAM2.1 MLP weights are included as method artifacts.
+- COCO val2017 and SAM2.1 Large checkpoint locations are wired through
+  `data/downloads/`; `scripts/download.sh` can recreate them on a fresh clone.
+- `method/run_usam_coco.py` writes prediction artifacts for COCO point prompts.
+- `eval/evaluate_usam.py` scores those artifacts with selective-correction AUC.
 
-## Results
+## Results Achieved
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No compute-node result has completed yet. The pending job runs a 16-instance
+COCO smoke reproduction and writes `scoring/scores.json`.
 
-## Remaining
+## What Remains
 
-<!-- What still needs to be done to reach higher milestones. -->
-
-## Issues
-
-<!-- Blockers, bugs, or difficulties encountered. -->
+- Run the GPU smoke job and inspect `scoring/scores.json`.
+- If the method completes and UncertainSAM ranks uncertain masks above the
+  baselines on the subset, update the milestone to `core_claim`.
+- Expand the subset if the first run is too noisy.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
+- The first submitted job uses a small deterministic COCO subset to stay within
+  a test-node smoke run. The method itself is unchanged: frozen SAM2.1 Large
+  plus the official UncertainSAM token MLP head.
+- The score uses parameter count as the constraint metric instead of wall-clock
+  runtime, following the benchmark instruction to avoid hardware-dependent
+  speed metrics.
 
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
+## Issues Encountered
 
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- None blocking so far.

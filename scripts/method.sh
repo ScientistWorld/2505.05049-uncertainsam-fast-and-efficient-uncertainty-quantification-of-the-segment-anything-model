@@ -1,14 +1,15 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
-
-set -e
+set -euo pipefail
 
 cd /home/user
+export PYTHONPATH=/home/user/method/sam2:/home/user/method/UncertainSAM:${PYTHONPATH:-}
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+MAX_IMAGES="${MAX_IMAGES:-16}"
+MAX_INSTANCES="${MAX_INSTANCES:-32}"
+
+python method/run_usam_coco.py \
+  --max-images "$MAX_IMAGES" \
+  --max-instances "$MAX_INSTANCES" \
+  --output-dir outputs/usam_coco_large
+
+bash scripts/evaluate.sh outputs/usam_coco_large/predictions.jsonl scoring/scores.json

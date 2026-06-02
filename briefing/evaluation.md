@@ -1,15 +1,23 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
+The evaluator reads `outputs/usam_coco_large/predictions.jsonl`; it does not
+call method code or regenerate predictions. Each record must include the true
+mask IoU and uncertainty fields for each scored method.
 
-## Metrics
+Primary metric: `selective_correction_rel_auc`.
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+1. Sort instances from most uncertain to least uncertain.
+2. For each correction fraction, replace that prefix's IoU with 1.0.
+3. Compute the mean-IoU curve and its AUC.
+4. Normalize the AUC between a worst ranking and an oracle ranking based on
+   the true IoU error.
 
-## Baselines and Targets
+The benchmark also reports absolute selective-correction AUC and the added MLP
+parameter count. Parameter count is used as a machine-independent constraint
+metric in place of wall-clock timing, which depends on the assigned GPU.
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+The standard command is:
 
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+```bash
+bash scripts/evaluate.sh outputs/usam_coco_large/predictions.jsonl scoring/scores.json
+```

@@ -1,30 +1,25 @@
 #!/bin/bash
-# Download all data and models needed for this environment.
-#
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# Download size: approximately 1.9 GB compressed.
+# Disk usage after extraction: approximately 2.8 GB.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+cd /home/user
+mkdir -p data/downloads/coco
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+if [ ! -f data/downloads/sam2.1_hiera_large.pt ]; then
+  wget -O data/downloads/sam2.1_hiera_large.pt \
+    https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt
+fi
+
+cd data/downloads/coco
+
+if [ ! -d val2017 ]; then
+  wget -nc http://images.cocodataset.org/zips/val2017.zip
+  unzip -q val2017.zip
+fi
+
+if [ ! -f annotations/instances_val2017.json ]; then
+  wget -nc http://images.cocodataset.org/annotations/annotations_trainval2017.zip
+  unzip -q annotations_trainval2017.zip
+fi

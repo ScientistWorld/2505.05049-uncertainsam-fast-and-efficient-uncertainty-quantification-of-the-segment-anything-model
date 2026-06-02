@@ -199,6 +199,15 @@ __pycache__/
 *.pyc
 *.pyo
 
+# Official UncertainSAM uncertainty MLPs are small paper-provided weights.
+# They are part of the method, not generated checkpoints.
+!method/UncertainSAM/models/mlps/
+!method/UncertainSAM/models/mlps/**/
+!method/UncertainSAM/models/mlps/**/*.pth
+
+# Local tool shims created by the execution environment.
+.git-shims/
+
 # Build artifacts
 *.o
 *.a

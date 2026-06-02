@@ -1,0 +1,43 @@
+{
+  "experiments": {
+    "coco_segmentation_uncertainty_large_subset": {
+      "description": "COCO validation segmentation uncertainty ranking with SAM2.1 Large; paper reports the Large-model COCO selective-correction AUC values.",
+      "weight": 1.0,
+      "primary_metric": "selective_correction_rel_auc",
+      "metrics": {
+        "selective_correction_rel_auc": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "selective_correction_auc": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "added_mlp_params_M": {
+          "higher_is_better": false,
+          "coefficient": -0.05
+        }
+      },
+      "results": {
+        "sam_score": {
+          "type": "baseline",
+          "selective_correction_rel_auc": 79.6,
+          "selective_correction_auc": 90.641,
+          "added_mlp_params_M": 0.0
+        },
+        "mask_entropy": {
+          "type": "baseline",
+          "selective_correction_rel_auc": 74.27,
+          "selective_correction_auc": 90.095,
+          "added_mlp_params_M": 0.0
+        },
+        "usam_iou_large": {
+          "type": "proposed",
+          "selective_correction_rel_auc": 90.01,
+          "selective_correction_auc": 91.71,
+          "added_mlp_params_M": 0.526
+        }
+      }
+    }
+  }
+}
