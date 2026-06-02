@@ -17,7 +17,6 @@ SEGMENTATION_EXPERIMENT = "coco_segmentation_uncertainty_large_subset"
 PROMPT_EXPERIMENT = "coco_prompt_uncertainty_large_subset"
 AUX_PARAMS_M = 0.525825
 TOP_FRACTION = 0.10
-REQUIRED_METHODS = {"mask_entropy", "sam_score"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -43,6 +42,14 @@ def declared_targets() -> set[str]:
             if target:
                 targets.add(target)
     return targets
+
+
+def reference_methods(experiment: str) -> set[str]:
+    reference_path = WORKSPACE / "scoring" / "reference.json"
+    if not reference_path.exists():
+        return set()
+    reference = json.loads(reference_path.read_text(encoding="utf-8"))
+    return set(reference.get("experiments", {}).get(experiment, {}).get("results", {}))
 
 
 def read_predictions(path: Path) -> list[dict]:
@@ -192,9 +199,6 @@ def verify_and_measure(records: list[dict], coco: COCO, expected_items: list[tup
     missing = sorted(name for name, val in values.items() if name not in measured and name not in {"best_iou", "refined_iou"} and val)
     if missing:
         raise ValueError("Candidate uncertainty fields were not present on every scored record: " + ", ".join(missing))
-    missing_required = sorted(REQUIRED_METHODS - set(measured))
-    if missing_required:
-        raise ValueError("Missing required baseline uncertainty fields: " + ", ".join(missing_required))
     return measured
 
 
@@ -253,6 +257,15 @@ def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: 
     return float(100.0 * np.sum(target[selected]) / denom)
 
 
+def method_keys(measured: dict[str, np.ndarray], experiment: str) -> list[str]:
+    expected = reference_methods(experiment)
+    keys = sorted(name for name in measured if name in expected)
+    missing = sorted(expected - set(keys))
+    if missing:
+        raise ValueError(f"Missing required method fields for {experiment}: " + ", ".join(missing))
+    return keys
+
+
 def main() -> None:
     args = parse_args()
     predictions_path = (WORKSPACE / args.predictions).resolve()
@@ -269,9 +282,9 @@ def main() -> None:
     oracle_auc = selective_replacement_auc(ious, perfect_replacement, true_error)
     worst_auc = selective_replacement_auc(ious, perfect_replacement, -true_error)
 
-    method_names = sorted(name for name in measured if name not in {"best_iou", "refined_iou"})
+    segmentation_methods = method_keys(measured, SEGMENTATION_EXPERIMENT)
     segmentation_results = {}
-    for method_name in method_names:
+    for method_name in segmentation_methods:
         uncertainty = measured[method_name]
         auc, rel_auc = method_metrics(ious, perfect_replacement, uncertainty, oracle_auc, worst_auc)
         segmentation_results[method_name] = {
@@ -286,8 +299,9 @@ def main() -> None:
     prompt_gain = refined_ious - ious
     prompt_oracle_auc = selective_replacement_auc(ious, refined_ious, prompt_gain)
     prompt_worst_auc = selective_replacement_auc(ious, refined_ious, -prompt_gain)
+    prompt_methods = method_keys(measured, PROMPT_EXPERIMENT)
     prompt_results = {}
-    for method_name in method_names:
+    for method_name in prompt_methods:
         uncertainty = measured[method_name]
         auc, rel_auc = method_metrics(ious, refined_ious, uncertainty, prompt_oracle_auc, prompt_worst_auc)
         prompt_results[method_name] = {
@@ -307,7 +321,7 @@ def main() -> None:
                 "mean_iou": float(ious.mean() * 100.0),
                 "num_instances": len(expected_items),
                 "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                "methods": method_names,
+                "methods": segmentation_methods,
             },
         },
         PROMPT_EXPERIMENT: {
@@ -319,7 +333,7 @@ def main() -> None:
                 "mean_refined_prompt_iou": float(refined_ious.mean() * 100.0),
                 "num_instances": len(expected_items),
                 "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                "methods": method_names,
+                "methods": prompt_methods,
             },
         }
     }

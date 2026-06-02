@@ -21,7 +21,6 @@ SPLIT_BUCKET = 0
 SLICE_NAME = "train"
 AUX_PARAMS_M = 0.525825
 TOP_FRACTION = 0.10
-REQUIRED_METHODS = {"mask_entropy", "sam_score"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -33,6 +32,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-instances", type=int, default=25000)
     parser.add_argument("--min-area", type=float, default=1024.0)
     return parser.parse_args()
+
+
+def reference_methods(experiment: str) -> set[str]:
+    reference_path = WORKSPACE / "scoring" / "reference.json"
+    if not reference_path.exists():
+        return set()
+    reference = json.loads(reference_path.read_text(encoding="utf-8"))
+    return set(reference.get("experiments", {}).get(experiment, {}).get("results", {}))
 
 
 def read_predictions(path: Path) -> list[dict]:
@@ -254,11 +261,12 @@ def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: 
     return float(100.0 * np.sum(target[selected]) / denom)
 
 
-def method_keys(measured: dict[str, np.ndarray]) -> list[str]:
-    keys = sorted(name for name in measured if name not in {"best_iou", "refined_iou"})
-    missing = sorted(REQUIRED_METHODS - set(keys))
+def method_keys(measured: dict[str, np.ndarray], experiment: str) -> list[str]:
+    expected = reference_methods(experiment)
+    keys = sorted(name for name in measured if name in expected)
+    missing = sorted(expected - set(keys))
     if missing:
-        raise ValueError("Missing required baseline uncertainty fields: " + ", ".join(missing))
+        raise ValueError(f"Missing required method fields for {experiment}: " + ", ".join(missing))
     return keys
 
 
@@ -283,7 +291,7 @@ def main() -> None:
     worst_auc = selective_replacement_auc(ious, perfect_replacement, -true_error)
 
     segmentation_results = {}
-    segmentation_methods = method_keys(measured)
+    segmentation_methods = method_keys(measured, SEGMENTATION_EXPERIMENT)
     for name in segmentation_methods:
         auc, rel_auc = method_metrics(ious, perfect_replacement, measured[name], oracle_auc, worst_auc)
         segmentation_results[name] = {
@@ -299,7 +307,7 @@ def main() -> None:
     prompt_oracle_auc = selective_replacement_auc(ious, refined_ious, prompt_gain)
     prompt_worst_auc = selective_replacement_auc(ious, refined_ious, -prompt_gain)
     prompt_results = {}
-    prompt_methods = method_keys(measured)
+    prompt_methods = method_keys(measured, PROMPT_EXPERIMENT)
     for name in prompt_methods:
         auc, rel_auc = method_metrics(ious, refined_ious, measured[name], prompt_oracle_auc, prompt_worst_auc)
         prompt_results[name] = {
