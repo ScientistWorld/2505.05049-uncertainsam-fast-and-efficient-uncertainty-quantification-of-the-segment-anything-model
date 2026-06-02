@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Run the hardened COCO benchmark with evaluator-recomputed mask IoUs and the new prompt-refinement target using the official UncertainSAM prompt_gap head."
+milestone: core_claim_plus
+notes: "Run the fuller COCO benchmark over all 21,071 eligible validation objects with the hardened segmentation and prompt-refinement evaluator."
