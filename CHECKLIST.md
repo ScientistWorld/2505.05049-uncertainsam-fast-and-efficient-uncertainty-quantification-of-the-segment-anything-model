@@ -15,3 +15,6 @@
 - [x] Package final 4096-instance reproduction as the default script path.
 - [x] Attempt COCO task-uncertainty scoring with the official task-gap head.
 - [x] Remove the unsuccessful task-gap attempt from the formal scoring target.
+- [x] Harden evaluator to recompute IoUs from method-emitted masks.
+- [x] Add COCO prompt-refinement target using the official prompt-gap head.
+- [ ] Run hardened two-target benchmark on the compute node.

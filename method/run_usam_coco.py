@@ -18,6 +18,7 @@ import numpy as np
 import torch
 from PIL import Image
 from pycocotools.coco import COCO
+from pycocotools import mask as mask_utils
 from tqdm import tqdm
 
 
@@ -52,11 +53,39 @@ def mask_iou(pred: np.ndarray, gt: np.ndarray) -> float:
     return float(np.logical_and(pred_bool, gt_bool).sum() / union)
 
 
+def encode_mask(mask: np.ndarray) -> dict:
+    rle = mask_utils.encode(np.asfortranarray(mask.astype(np.uint8)))
+    return {"size": [int(v) for v in rle["size"]], "counts": rle["counts"].decode("ascii")}
+
+
 def prompt_from_mask(mask: np.ndarray) -> np.ndarray:
     ys, xs = np.nonzero(mask)
     if len(xs) == 0:
         raise ValueError("Cannot create a point prompt from an empty mask.")
     return np.array([[float(xs.mean()), float(ys.mean())]], dtype=np.float32)
+
+
+def refined_prompt_from_mask(mask: np.ndarray, num_points: int = 8, max_candidates: int = 4096) -> np.ndarray:
+    """Choose deterministic positive points spread across the ground-truth mask."""
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        raise ValueError("Cannot create point prompts from an empty mask.")
+
+    coords = np.stack([xs.astype(np.float32), ys.astype(np.float32)], axis=1)
+    if len(coords) > max_candidates:
+        keep = np.linspace(0, len(coords) - 1, max_candidates, dtype=np.int64)
+        coords = coords[keep]
+
+    centroid = coords.mean(axis=0)
+    first = int(np.argmin(np.sum((coords - centroid) ** 2, axis=1)))
+    selected = [first]
+    min_dist = np.sum((coords - coords[first]) ** 2, axis=1)
+    for _ in range(1, min(num_points, len(coords))):
+        idx = int(np.argmax(min_dist))
+        selected.append(idx)
+        min_dist = np.minimum(min_dist, np.sum((coords - coords[idx]) ** 2, axis=1))
+
+    return coords[selected].astype(np.float32)
 
 
 def mean_binary_entropy(logits: np.ndarray) -> float:
@@ -148,29 +177,31 @@ def main() -> None:
 
                 iou_large = np.asarray(mlp_scores["iou_large"], dtype=np.float64).reshape(-1)
                 task_gap = np.asarray(mlp_scores["task_gap"], dtype=np.float64).reshape(-1)
+                prompt_gap = np.asarray(mlp_scores["prompt_gap"], dtype=np.float64).reshape(-1)
                 entropy_scores = np.array([mean_binary_entropy(logit) for logit in logits_np], dtype=np.float64)
+
+                refined_points = refined_prompt_from_mask(gt)
+                refined_masks, _, _, _ = predictor.predict(
+                    point_coords=refined_points,
+                    point_labels=np.ones(len(refined_points), dtype=np.int32),
+                    multimask_output=True,
+                    return_logits=False,
+                )
+                refined_pred_bool = np.asarray(refined_masks) > predictor.mask_threshold
+                refined_ious = np.array([mask_iou(mask, gt) for mask in refined_pred_bool], dtype=np.float64)
                 record = {
                     "image_id": int(image_info["id"]),
                     "ann_id": int(ann["id"]),
                     "category_id": int(ann["category_id"]),
                     "area": float(ann["area"]),
-                    "chosen_mask": chosen,
-                    "iou": float(ious[chosen]),
-                    "sam_score": float(sam_scores_np[chosen]),
-                    "mask_entropy": float(entropy_scores[chosen]),
-                    "usam_iou_large": float(iou_large[chosen]),
-                    "uncertainty_sam_score": float(1.0 - sam_scores_np[chosen]),
-                    "uncertainty_mask_entropy": float(entropy_scores[chosen]),
-                    "uncertainty_usam_iou_large": float(1.0 - iou_large[chosen]),
-                    "sam_selected_mask": sam_selected,
-                    "sam_selected_iou": float(ious[sam_selected]),
-                    "sam_selected_sam_score": float(sam_scores_np[sam_selected]),
-                    "sam_selected_mask_entropy": float(entropy_scores[sam_selected]),
-                    "sam_selected_task_gap": float(task_gap[sam_selected]),
-                    "best_proposal_iou": float(ious[chosen]),
-                    "uncertainty_task_sam_score": float(1.0 - sam_scores_np[sam_selected]),
-                    "uncertainty_task_mask_entropy": float(entropy_scores[sam_selected]),
-                    "uncertainty_usam_task_gap": float(task_gap[sam_selected]),
+                    "proposal_rles": [encode_mask(mask) for mask in pred_bool],
+                    "proposal_sam_scores": [float(v) for v in sam_scores_np],
+                    "proposal_mask_entropies": [float(v) for v in entropy_scores],
+                    "proposal_usam_iou_large": [float(v) for v in iou_large],
+                    "proposal_usam_task_gap": [float(v) for v in task_gap],
+                    "proposal_usam_prompt_gap": [float(v) for v in prompt_gap],
+                    "refined_prompt_rles": [encode_mask(mask) for mask in refined_pred_bool],
+                    "num_refined_prompt_points": int(len(refined_points)),
                     "num_proposals": int(len(ious)),
                 }
                 records.append(record)

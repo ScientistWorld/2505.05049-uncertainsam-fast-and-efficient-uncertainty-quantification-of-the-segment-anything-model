@@ -7,7 +7,11 @@
 - COCO val2017 and SAM2.1 Large checkpoint locations are wired through
   `data/downloads/`; `scripts/download.sh` can recreate them on a fresh clone.
 - `method/run_usam_coco.py` writes prediction artifacts for COCO point prompts.
-- `eval/evaluate_usam.py` scores those artifacts with selective-correction AUC.
+- `method/run_usam_coco.py` now emits candidate masks as COCO RLEs, plus refined
+  prompt candidate masks for the prompt-uncertainty experiment.
+- `eval/evaluate_usam.py` verifies the deterministic COCO subset, recomputes
+  IoUs from annotations, and scores segmentation correction plus prompt
+  refinement AUC.
 
 ## Results Achieved
 
@@ -54,8 +58,9 @@ counted as `secondary_claims`.
 
 ## What Remains
 
-- Secondary model-gap and prompt-gap uncertainty experiments remain for future
-  work.
+- The prompt-gap uncertainty experiment has been implemented and added to the
+  scoring target, but still needs a compute-node run before it can be counted.
+- Secondary model-gap uncertainty remains for future work.
 - Full-scale reproduction could run over the entire COCO validation protocol and
   add the paper's other backbone sizes.
 
@@ -67,6 +72,10 @@ counted as `secondary_claims`.
 - The score uses parameter count as the constraint metric instead of wall-clock
   runtime, following the benchmark instruction to avoid hardware-dependent
   speed metrics.
+- The official UncertainSAM SAM2 token patch and training script use the first
+  three stored mask tokens for the three returned multimask proposals. This
+  reproduction preserves that upstream convention to stay consistent with the
+  released MLP weights.
 
 ## Issues Encountered
 
@@ -77,3 +86,5 @@ counted as `secondary_claims`.
   reached 64.510 relative AUC versus 73.008 for SAMScore on this subset. Since
   it does not support the paper's Table 3 ordering, it is not used to advance
   the milestone.
+- Earlier evaluator versions trusted method-written IoU values. The current
+  evaluator fixes this by requiring mask RLEs and recomputing IoUs against COCO.

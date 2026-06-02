@@ -10,10 +10,10 @@ MLP weights for SAM2.1. The core run uses the `iou_large` head, whose sigmoid
 output estimates expected IoU for the SAM2.1 Large backbone. Predictive
 uncertainty is `1 - estimated_iou`.
 
-The secondary task-uncertainty run uses the official `task_gap` head, which
-estimates the expected gap between SAMScore mask selection and supervised
-selection of the best proposal. The paper compares these scores with SAM's own
-mask quality score and entropy from mask logits.
+The prompt-refinement run uses the official direct `prompt_gap` head, which
+estimates the expected improvement from replacing a single-coordinate prompt
+with a refined prompt. The paper compares these scores with SAM's own mask
+quality score and entropy from mask logits.
 
 The main claim reproduced here is that token-based MLP uncertainty scores rank
 bad or ambiguous segmentations better than those baseline scores while adding

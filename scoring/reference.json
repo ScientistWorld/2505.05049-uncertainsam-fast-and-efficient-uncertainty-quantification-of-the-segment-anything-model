@@ -2,7 +2,7 @@
   "experiments": {
     "coco_segmentation_uncertainty_large_subset": {
       "description": "COCO validation segmentation uncertainty ranking with SAM2.1 Large; paper reports the Large-model COCO selective-correction AUC values.",
-      "weight": 1.0,
+      "weight": 0.55,
       "primary_metric": "selective_correction_rel_auc",
       "metrics": {
         "selective_correction_rel_auc": {
@@ -35,6 +35,45 @@
           "type": "proposed",
           "selective_correction_rel_auc": 90.01,
           "selective_correction_auc": 91.71,
+          "added_mlp_params_M": 0.526
+        }
+      }
+    },
+    "coco_prompt_uncertainty_large_subset": {
+      "description": "COCO validation prompt uncertainty ranking with SAM2.1 Large; paper Table 2 replaces single-point prompts with refined multi-point prompts for uncertain samples.",
+      "weight": 0.45,
+      "primary_metric": "prompt_refinement_rel_auc",
+      "metrics": {
+        "prompt_refinement_rel_auc": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "prompt_refinement_auc": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "added_mlp_params_M": {
+          "higher_is_better": false,
+          "coefficient": -0.05
+        }
+      },
+      "results": {
+        "sam_score": {
+          "type": "baseline",
+          "prompt_refinement_rel_auc": 60.55,
+          "prompt_refinement_auc": 74.066,
+          "added_mlp_params_M": 0.0
+        },
+        "mask_entropy": {
+          "type": "baseline",
+          "prompt_refinement_rel_auc": 68.05,
+          "prompt_refinement_auc": 74.464,
+          "added_mlp_params_M": 0.0
+        },
+        "usam_prompt_gap": {
+          "type": "proposed",
+          "prompt_refinement_rel_auc": 78.89,
+          "prompt_refinement_auc": 75.039,
           "added_mlp_params_M": 0.526
         }
       }

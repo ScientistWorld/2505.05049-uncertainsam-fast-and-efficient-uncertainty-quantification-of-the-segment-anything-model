@@ -4,8 +4,19 @@
 
 This experiment asks whether an uncertainty score can prioritize poor COCO
 object-mask predictions for correction. The artifact contains one record per
-prompted object, including the achieved IoU and candidate uncertainty scores.
-The evaluator compares uncertainty rankings through selective correction AUC.
+prompted object, including candidate masks and candidate uncertainty scores.
+The evaluator recomputes IoU from the masks and compares uncertainty rankings
+through selective correction AUC.
 
 The included baselines are SAM's own mask quality score and mask entropy. The
 proposed method is scored on the same predictions and prompts.
+
+## coco_prompt_uncertainty_large_subset
+
+This experiment asks whether an uncertainty score can prioritize prompts that
+should be refined. The evaluator starts from the single-point prompt prediction
+and selectively replaces high-uncertainty instances with the refined prompt
+prediction emitted in the same artifact.
+
+The included baselines are SAM's own mask quality score and mask entropy. The
+proposed score is the prompt-gap uncertainty head.
