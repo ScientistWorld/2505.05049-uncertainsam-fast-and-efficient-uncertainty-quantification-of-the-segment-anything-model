@@ -292,7 +292,7 @@ def patch_sam2(instance, model_dir=None):
             weights = join(model_dir, model, "model.pth")
             if exists(weights):
                 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-                state_dict = torch.load(weights, map_location=device)
+                state_dict = torch.load(weights, map_location=device, weights_only=True)
                 mlp = MLP().to(device)
                 mlp.load_state_dict(state_dict)
                 mlp.eval()

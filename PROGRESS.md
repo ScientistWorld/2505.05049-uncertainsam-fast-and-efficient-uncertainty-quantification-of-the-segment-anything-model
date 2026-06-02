@@ -18,14 +18,19 @@ instances. Relative selective-correction AUC:
 - `sam_score`: 49.578
 - `mask_entropy`: 35.397
 
-This supports the core claim on a small subset: the official UncertainSAM MLP
-uncertainty ranking outperformed both SAM score and entropy baselines.
+The expanded run completed successfully on 256 COCO validation instances:
+
+- `usam_iou_large`: 78.134
+- `sam_score`: 71.577
+- `mask_entropy`: 55.667
+
+These runs support the core claim: the official UncertainSAM MLP uncertainty
+ranking outperformed both SAM score and entropy baselines.
 
 ## What Remains
 
-- Expand to a 256-instance COCO subset to reduce variance.
-- If the larger run preserves the ranking advantage, update the milestone to
-  `core_claim_plus`.
+- Expand to a 4096-instance COCO subset to move closer to the paper's full COCO
+  setting.
 - Consider adding model/prompt/task-gap heads if budget remains after the
   larger core experiment.
 
@@ -40,5 +45,5 @@ uncertainty ranking outperformed both SAM score and entropy baselines.
 
 ## Issues Encountered
 
-- The initial subset is small and noisy, so a larger 256-instance run is being
-  submitted before claiming broader coverage.
+- The 256-instance subset preserved the ordering but remains below the paper's
+  full-COCO USAM relative AUC, so a larger run is being submitted.

@@ -10,4 +10,5 @@
 - [x] Complete first compute-node method run.
 - [x] Analyze reproduced scores.
 - [x] Update milestone after job result.
-- [ ] Complete larger 256-instance COCO run.
+- [x] Complete larger 256-instance COCO run.
+- [ ] Complete 4096-instance COCO run.

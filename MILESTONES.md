@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -14,3 +14,8 @@
 - Completed a GPU smoke run of frozen SAM2.1 Large plus the official UncertainSAM `iou_large` MLP on 16 COCO validation instances.
 - Reproduced the core direction of the paper's claim: USAM achieved 75.109 relative selective-correction AUC, above SamScore at 49.578 and mask entropy at 35.397.
 - The evaluator validated successfully and reads only method-produced prediction artifacts.
+
+### [2026-06-02 06:02] - core_claim_plus
+- Expanded the same COCO evaluation to 256 instances.
+- USAM preserved the ranking advantage with 78.134 relative selective-correction AUC, above SamScore at 71.577 and mask entropy at 55.667.
+- The expanded score is still below the paper's full COCO relative AUC of 90.010, so a larger 4096-instance run is being submitted.
