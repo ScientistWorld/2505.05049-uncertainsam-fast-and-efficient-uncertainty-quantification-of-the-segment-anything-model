@@ -37,9 +37,9 @@ The relative AUC remains below the paper's full reported USAM value of 90.010,
 but the method preserves the paper's ordering and the absolute AUC is close to
 the paper's 91.710.
 
-A secondary task-uncertainty run also completed on the same 4096 COCO
-instances. It evaluates the paper's task-supervision setup: start from the mask
-chosen by SAMScore and selectively replace uncertain samples with the best
+A secondary task-uncertainty diagnostic run also completed on the same 4096
+COCO instances. It evaluated the paper's task-supervision setup: start from the
+mask chosen by SAMScore and selectively replace uncertain samples with the best
 proposal.
 
 - `sam_score`: 73.008 relative AUC, 75.037 absolute AUC
@@ -49,7 +49,8 @@ proposal.
 The official `task_gap` head is present and runs, but on this deterministic
 subset it does not reproduce the paper's ordering for Table 3; SAMScore ranks
 task-supervision gains better. This is therefore documented as an attempted
-secondary claim, not counted as `secondary_claims`.
+secondary claim, not included in the formal `scores.json` target, and not
+counted as `secondary_claims`.
 
 ## What Remains
 

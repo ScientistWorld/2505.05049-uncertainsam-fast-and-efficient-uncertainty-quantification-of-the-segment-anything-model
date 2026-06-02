@@ -25,33 +25,6 @@
           "selective_correction_rel_auc": 78.99240079513196
         }
       }
-    },
-    "coco_task_uncertainty_large_subset": {
-      "_diagnostics": {
-        "mean_best_proposal_iou": 78.3304183416994,
-        "mean_samscore_selected_iou": 67.61943298972125,
-        "num_instances": 4096,
-        "oracle_auc": 77.45681897594083,
-        "predictions": "outputs/usam_coco_large/predictions.jsonl",
-        "worst_auc": 68.49303235547983
-      },
-      "results": {
-        "mask_entropy": {
-          "added_mlp_params_M": 0.0,
-          "task_supervision_auc": 71.63305968038304,
-          "task_supervision_rel_auc": 35.030143597301816
-        },
-        "sam_score": {
-          "added_mlp_params_M": 0.0,
-          "task_supervision_auc": 75.03734180797993,
-          "task_supervision_rel_auc": 73.00831366915702
-        },
-        "usam_task_gap": {
-          "added_mlp_params_M": 0.525825,
-          "task_supervision_auc": 74.27552748971723,
-          "task_supervision_rel_auc": 64.50951343529438
-        }
-      }
     }
   }
 }

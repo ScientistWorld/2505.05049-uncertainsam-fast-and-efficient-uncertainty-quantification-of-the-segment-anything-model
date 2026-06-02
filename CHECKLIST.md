@@ -13,5 +13,5 @@
 - [x] Complete larger 256-instance COCO run.
 - [x] Complete 4096-instance COCO run.
 - [x] Package final 4096-instance reproduction as the default script path.
-- [x] Add and run COCO task-uncertainty scoring with the official task-gap head.
-- [x] Document task-gap secondary result and milestone decision.
+- [x] Attempt COCO task-uncertainty scoring with the official task-gap head.
+- [x] Remove the unsuccessful task-gap attempt from the formal scoring target.

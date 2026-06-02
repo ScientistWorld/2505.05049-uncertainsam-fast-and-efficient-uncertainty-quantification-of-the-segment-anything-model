@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Core COCO segmentation uncertainty claim reproduced on 4096 instances. Secondary task-gap experiment is packaged and scored but did not reproduce the paper ordering on this subset, so final milestone remains core_claim_plus."
+notes: "Core COCO segmentation uncertainty claim reproduced on 4096 instances. The secondary task-gap attempt is documented but excluded from formal scoring because it did not reproduce the paper ordering on this subset."

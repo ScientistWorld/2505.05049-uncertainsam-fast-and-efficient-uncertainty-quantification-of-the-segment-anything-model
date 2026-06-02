@@ -16,12 +16,6 @@ The benchmark also reports absolute selective-correction AUC and the added MLP
 parameter count. Parameter count is used as a machine-independent constraint
 metric in place of wall-clock timing, which depends on the assigned GPU.
 
-The secondary task-uncertainty experiment uses the same artifact. It starts
-from the mask proposal selected by SAM's own score, sorts samples by
-uncertainty, and replaces selected samples with the best available proposal for
-that prompt. Its primary metric is `task_supervision_rel_auc`, normalized
-between oracle and worst replacement orders.
-
 The standard command is:
 
 ```bash

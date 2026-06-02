@@ -19,4 +19,5 @@
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
 - Remaining model-gap and prompt-gap experiments are documented as future extensions.
-- The attempted task-gap secondary experiment is packaged and scored, but not counted as a reproduced secondary claim.
+- The attempted task-gap secondary experiment is documented, but removed from
+  the formal scoring target because it did not reproduce the paper ordering.
