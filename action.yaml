@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Run a GPU smoke reproduction: SAM2.1 Large plus official UncertainSAM MLP on 16 COCO instances, then evaluate selective-correction AUC."
+milestone: core_claim
+notes: "Expand the UncertainSAM COCO reproduction to 256 instances to reduce ranking variance and test whether the core AUC advantage persists."
