@@ -44,15 +44,6 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def mask_iou(pred: np.ndarray, gt: np.ndarray) -> float:
-    pred_bool = pred.astype(bool)
-    gt_bool = gt.astype(bool)
-    union = np.logical_or(pred_bool, gt_bool).sum()
-    if union == 0:
-        return 0.0
-    return float(np.logical_and(pred_bool, gt_bool).sum() / union)
-
-
 def encode_mask(mask: np.ndarray) -> dict:
     rle = mask_utils.encode(np.asfortranarray(mask.astype(np.uint8)))
     return {"size": [int(v) for v in rle["size"]], "counts": rle["counts"].decode("ascii")}
@@ -125,6 +116,13 @@ def load_predictor(args: argparse.Namespace, device: torch.device) -> SAM2ImageP
     sam_model = build_sam2(model_cfg, checkpoint, device=device)
     predictor = SAM2ImagePredictor(sam_model)
     patch_sam2(predictor, mlp_dir)
+    required_heads = {"iou_large", "task_gap", "prompt_gap"}
+    available_heads = set(getattr(predictor.model.sam_mask_decoder, "regression_models", {}).keys())
+    missing_heads = sorted(required_heads - available_heads)
+    if missing_heads:
+        raise FileNotFoundError(
+            f"Missing UncertainSAM MLP head(s) in {mlp_dir}: {', '.join(missing_heads)}"
+        )
     return predictor
 
 
@@ -171,9 +169,6 @@ def main() -> None:
                 sam_scores_np = np.asarray(sam_scores, dtype=np.float64).reshape(-1)
                 logits_np = np.asarray(low_res_logits)
                 pred_bool = masks_np > predictor.mask_threshold
-                ious = np.array([mask_iou(mask, gt) for mask in pred_bool], dtype=np.float64)
-                chosen = int(np.argmax(ious))
-                sam_selected = int(np.argmax(sam_scores_np))
 
                 iou_large = np.asarray(mlp_scores["iou_large"], dtype=np.float64).reshape(-1)
                 task_gap = np.asarray(mlp_scores["task_gap"], dtype=np.float64).reshape(-1)
@@ -188,7 +183,6 @@ def main() -> None:
                     return_logits=False,
                 )
                 refined_pred_bool = np.asarray(refined_masks) > predictor.mask_threshold
-                refined_ious = np.array([mask_iou(mask, gt) for mask in refined_pred_bool], dtype=np.float64)
                 record = {
                     "image_id": int(image_info["id"]),
                     "ann_id": int(ann["id"]),
@@ -202,7 +196,7 @@ def main() -> None:
                     "proposal_usam_prompt_gap": [float(v) for v in prompt_gap],
                     "refined_prompt_rles": [encode_mask(mask) for mask in refined_pred_bool],
                     "num_refined_prompt_points": int(len(refined_points)),
-                    "num_proposals": int(len(ious)),
+                    "num_proposals": int(len(pred_bool)),
                 }
                 records.append(record)
 
@@ -211,7 +205,8 @@ def main() -> None:
             handle.write(json.dumps(record, sort_keys=True) + "\n")
     metadata = {
         "backbone": "sam2.1_hiera_large",
-        "uncertainty_head": "official UncertainSAM iou_large MLP",
+        "uncertainty_heads": ["iou_large", "prompt_gap", "task_gap"],
+        "selection_protocol": "evaluation recomputes IoUs from emitted masks and applies the paper's SAM best-proposal protocol",
         "num_instances": len(records),
         "prediction_file": str(pred_path.relative_to(WORKSPACE)),
     }

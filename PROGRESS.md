@@ -59,7 +59,8 @@ counted as `secondary_claims`.
 ## What Remains
 
 - The prompt-gap uncertainty experiment has been implemented and added to the
-  scoring target, but still needs a compute-node run before it can be counted.
+  scoring target, but still needs a compute-node run with the hardened artifact
+  schema before it can be counted.
 - Secondary model-gap uncertainty remains for future work.
 - Full-scale reproduction could run over the entire COCO validation protocol and
   add the paper's other backbone sizes.
@@ -80,11 +81,15 @@ counted as `secondary_claims`.
 ## Issues Encountered
 
 - The 4096-instance subset preserves the ordering but remains below the paper's
-  full-COCO USAM relative AUC. The final milestone is therefore
-  `core_claim_plus`, not `secondary_claims`.
+  full-COCO USAM relative AUC. The current milestone remains `core_claim` until
+  the hardened two-target benchmark is regenerated.
 - The task-gap secondary experiment ran successfully, but `usam_task_gap`
   reached 64.510 relative AUC versus 73.008 for SAMScore on this subset. Since
   it does not support the paper's Table 3 ordering, it is not used to advance
   the milestone.
 - Earlier evaluator versions trusted method-written IoU values. The current
   evaluator fixes this by requiring mask RLEs and recomputing IoUs against COCO.
+- Continuation audit found the existing `scoring/scores.json` and prediction
+  artifact are stale relative to the hardened evaluator because they only cover
+  segmentation uncertainty. `eval/evaluate_usam.py` now fails if it omits a
+  target listed in `scoring/TARGETS.md`.

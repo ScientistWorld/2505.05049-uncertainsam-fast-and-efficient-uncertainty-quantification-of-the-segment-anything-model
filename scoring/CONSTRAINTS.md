@@ -10,5 +10,12 @@ same image/annotation records. The evaluator verifies the record order and
 recomputes IoUs from COCO annotations rather than trusting method-provided IoU
 values.
 
+The benchmark prompt protocol is fixed: single-point inputs are object-mask
+centroids and refined prompts are eight deterministic positive ground-truth
+mask points. Segmentation and prompt-refinement experiments select the best
+candidate proposal by evaluator-recomputed IoU, matching the paper's SAM
+evaluation convention. Future methods must not change these prompts, the COCO
+subset, or the proposal-selection rule when claiming improvement.
+
 Report added uncertainty-head parameters. A method that improves AUC only by
 using a much larger auxiliary model is outside the intended constraint.

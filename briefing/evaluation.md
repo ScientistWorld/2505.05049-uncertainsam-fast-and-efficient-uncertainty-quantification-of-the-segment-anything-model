@@ -19,6 +19,14 @@ The benchmark also reports absolute selective-correction AUC and the added MLP
 parameter count. Parameter count is used as a machine-independent constraint
 metric in place of wall-clock timing, which depends on the assigned GPU.
 
+For segmentation uncertainty, the evaluator follows the SAM evaluation protocol
+used by the paper: candidate proposals are emitted by the method and the
+evaluator selects the best proposal by recomputed COCO IoU. For prompt
+uncertainty, the input prompt is the object-mask centroid and the refined prompt
+is eight deterministic positive points sampled from the ground-truth mask, as in
+the paper's prompt-refinement protocol. These prompts define the benchmark
+inputs and targets; uncertainty scores are still supplied by the method artifact.
+
 The standard command is:
 
 ```bash

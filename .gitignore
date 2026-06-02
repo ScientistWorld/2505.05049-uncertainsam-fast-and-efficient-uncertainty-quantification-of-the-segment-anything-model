@@ -218,6 +218,7 @@ cmake-build-*/
 
 # IDE / OS junk
 .idea/
+.wget-hsts
 .vscode/
 *.swp
 *.swo

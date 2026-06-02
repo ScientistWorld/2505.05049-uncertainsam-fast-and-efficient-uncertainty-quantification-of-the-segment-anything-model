@@ -29,6 +29,20 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def declared_targets() -> set[str]:
+    """Return experiment ids declared in scoring/TARGETS.md, if present."""
+    targets_path = WORKSPACE / "scoring" / "TARGETS.md"
+    if not targets_path.exists():
+        return set()
+    targets = set()
+    for line in targets_path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            target = line[3:].strip()
+            if target:
+                targets.add(target)
+    return targets
+
+
 def read_predictions(path: Path) -> list[dict]:
     if not path.exists():
         raise FileNotFoundError(f"Missing method predictions: {path}")
@@ -228,6 +242,12 @@ def main() -> None:
             },
         }
     }
+    missing_targets = sorted(declared_targets() - set(experiments))
+    if missing_targets:
+        raise ValueError(
+            "Evaluator did not produce target experiment(s) declared in scoring/TARGETS.md: "
+            + ", ".join(missing_targets)
+        )
 
     scores = {
         "experiments": experiments
