@@ -1,3 +1,3 @@
 action: done
 milestone: core_claim_plus
-notes: "Final verification passed; validated score files and docs are ready for gym use."
+notes: "Final verification passed; formal gym scoring is aligned with completed COCO segmentation and prompt-refinement uncertainty results."
