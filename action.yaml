@@ -27,9 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
+action: done
 gpus: 1
 test: true
-milestone: core_claim
 milestone: core_claim_plus
-notes: "Run the official UncertainSAM COCO reproduction on 4096 instances to approach the paper-scale COCO evaluation and strengthen the reproduced AUC comparison."
+notes: "Reproduced the core UncertainSAM COCO uncertainty-ranking claim on 4096 instances and packaged the reusable environment. Secondary model/prompt/task uncertainty tables remain unreproduced."
