@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: done
 gpus: 1
 test: false
-milestone: core_claim
-notes: ""
+milestone: core_claim_plus
+notes: "Official UncertainSAM SAM2.1 Large MLP evaluated on 4096 COCO validation instances; USAM uncertainty outperforms SAM score and mask entropy baselines, with artifact-only evaluation and packaged scripts."
