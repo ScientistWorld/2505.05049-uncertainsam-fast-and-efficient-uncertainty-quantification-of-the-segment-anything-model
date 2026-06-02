@@ -11,4 +11,5 @@
 - [x] Analyze reproduced scores.
 - [x] Update milestone after job result.
 - [x] Complete larger 256-instance COCO run.
-- [ ] Complete 4096-instance COCO run.
+- [x] Complete 4096-instance COCO run.
+- [x] Package final 4096-instance reproduction as the default script path.

@@ -27,12 +27,22 @@ The expanded run completed successfully on 256 COCO validation instances:
 These runs support the core claim: the official UncertainSAM MLP uncertainty
 ranking outperformed both SAM score and entropy baselines.
 
+The final larger run completed on 4096 COCO validation instances:
+
+- `usam_iou_large`: 78.992 relative AUC, 92.105 absolute AUC
+- `sam_score`: 74.999 relative AUC, 91.700 absolute AUC
+- `mask_entropy`: 62.220 relative AUC, 90.404 absolute AUC
+
+The relative AUC remains below the paper's full reported USAM value of 90.010,
+but the method preserves the paper's ordering and the absolute AUC is close to
+the paper's 91.710.
+
 ## What Remains
 
-- Expand to a 4096-instance COCO subset to move closer to the paper's full COCO
-  setting.
-- Consider adding model/prompt/task-gap heads if budget remains after the
-  larger core experiment.
+- Secondary model-gap, prompt-gap, and task-gap uncertainty experiments remain
+  for future work.
+- Full-scale reproduction could run over the entire COCO validation protocol and
+  add the paper's other backbone sizes.
 
 ## Deviations from Paper
 
@@ -45,5 +55,6 @@ ranking outperformed both SAM score and entropy baselines.
 
 ## Issues Encountered
 
-- The 256-instance subset preserved the ordering but remains below the paper's
-  full-COCO USAM relative AUC, so a larger run is being submitted.
+- The 4096-instance subset preserves the ordering but remains below the paper's
+  full-COCO USAM relative AUC. The final milestone is therefore
+  `core_claim_plus`, not `secondary_claims`.

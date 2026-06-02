@@ -19,3 +19,9 @@
 - Expanded the same COCO evaluation to 256 instances.
 - USAM preserved the ranking advantage with 78.134 relative selective-correction AUC, above SamScore at 71.577 and mask entropy at 55.667.
 - The expanded score is still below the paper's full COCO relative AUC of 90.010, so a larger 4096-instance run is being submitted.
+
+### [2026-06-02 06:07] - core_claim_plus
+- Completed the larger 4096-instance COCO run.
+- USAM achieved 78.992 relative selective-correction AUC, above SamScore at 74.999 and mask entropy at 62.220.
+- Absolute selective-correction AUC for USAM was 92.105, close to the paper's reported 91.710 for COCO Large.
+- Stopping at `core_claim_plus` because secondary model-gap, prompt-gap, and task-gap experiments were not reproduced.
