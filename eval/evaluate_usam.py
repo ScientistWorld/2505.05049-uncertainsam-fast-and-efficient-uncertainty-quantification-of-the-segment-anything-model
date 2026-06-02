@@ -16,6 +16,7 @@ WORKSPACE = Path(__file__).resolve().parents[1]
 SEGMENTATION_EXPERIMENT = "coco_segmentation_uncertainty_large_subset"
 PROMPT_EXPERIMENT = "coco_prompt_uncertainty_large_subset"
 MLP_PARAMS_M = 0.525825
+TOP_FRACTION = 0.10
 
 
 def parse_args() -> argparse.Namespace:
@@ -171,6 +172,41 @@ def method_metrics(base: np.ndarray, replacement: np.ndarray, uncertainty: np.nd
     return float(auc * 100.0), float(rel_auc)
 
 
+def rankdata(values: np.ndarray) -> np.ndarray:
+    order = np.argsort(values, kind="mergesort")
+    ranks = np.empty(len(values), dtype=np.float64)
+    sorted_values = values[order]
+    start = 0
+    while start < len(values):
+        end = start + 1
+        while end < len(values) and sorted_values[end] == sorted_values[start]:
+            end += 1
+        ranks[order[start:end]] = 0.5 * (start + end - 1)
+        start = end
+    return ranks
+
+
+def rank_correlation(target: np.ndarray, uncertainty: np.ndarray) -> float:
+    target_ranks = rankdata(target)
+    uncertainty_ranks = rankdata(uncertainty)
+    target_centered = target_ranks - target_ranks.mean()
+    uncertainty_centered = uncertainty_ranks - uncertainty_ranks.mean()
+    denom = np.sqrt(np.sum(target_centered**2) * np.sum(uncertainty_centered**2))
+    if denom < 1e-12:
+        return 0.0
+    return float(np.sum(target_centered * uncertainty_centered) / denom)
+
+
+def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: float = TOP_FRACTION) -> float:
+    k = max(1, int(np.ceil(len(target) * fraction)))
+    selected = np.argsort(-uncertainty)[:k]
+    oracle = np.argsort(-target)[:k]
+    denom = float(np.sum(target[oracle]))
+    if abs(denom) < 1e-12:
+        return 0.0
+    return float(100.0 * np.sum(target[selected]) / denom)
+
+
 def main() -> None:
     args = parse_args()
     predictions_path = (WORKSPACE / args.predictions).resolve()
@@ -194,10 +230,13 @@ def main() -> None:
     }
     segmentation_results = {}
     for method_name, (field, params_m) in segmentation_methods.items():
-        auc, rel_auc = method_metrics(ious, perfect_replacement, measured[field], oracle_auc, worst_auc)
+        uncertainty = measured[field]
+        auc, rel_auc = method_metrics(ious, perfect_replacement, uncertainty, oracle_auc, worst_auc)
         segmentation_results[method_name] = {
             "selective_correction_rel_auc": rel_auc,
             "selective_correction_auc": auc,
+            "selective_correction_rank_corr": rank_correlation(true_error, uncertainty),
+            "selective_correction_top10_capture": top_fraction_capture(true_error, uncertainty),
             "added_mlp_params_M": float(params_m),
         }
 
@@ -212,10 +251,13 @@ def main() -> None:
     }
     prompt_results = {}
     for method_name, (field, params_m) in prompt_methods.items():
-        auc, rel_auc = method_metrics(ious, refined_ious, measured[field], prompt_oracle_auc, prompt_worst_auc)
+        uncertainty = measured[field]
+        auc, rel_auc = method_metrics(ious, refined_ious, uncertainty, prompt_oracle_auc, prompt_worst_auc)
         prompt_results[method_name] = {
             "prompt_refinement_rel_auc": rel_auc,
             "prompt_refinement_auc": auc,
+            "prompt_refinement_rank_corr": rank_correlation(prompt_gain, uncertainty),
+            "prompt_refinement_top10_capture": top_fraction_capture(prompt_gain, uncertainty),
             "added_mlp_params_M": float(params_m),
         }
 
