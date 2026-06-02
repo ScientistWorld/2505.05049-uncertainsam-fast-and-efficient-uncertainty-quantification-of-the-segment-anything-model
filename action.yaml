@@ -31,4 +31,5 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Expand the UncertainSAM COCO reproduction to 256 instances to reduce ranking variance and test whether the core AUC advantage persists."
+milestone: core_claim_plus
+notes: "Run the official UncertainSAM COCO reproduction on 4096 instances to approach the paper-scale COCO evaluation and strengthen the reproduced AUC comparison."
