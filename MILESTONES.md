@@ -12,6 +12,11 @@
 - Expanded the COCO validation run to 4096 object instances.
 - Reproduced the main ordering: `usam_iou_large` achieved 78.992 relative AUC and 92.105 absolute AUC, above `sam_score` and `mask_entropy`.
 
+### [2026-06-02 06:19] - core_claim_plus
+- Added and ran the COCO task-uncertainty experiment with the official `task_gap` head.
+- The task-gap run completed, but did not reproduce the paper's Table 3 ordering on the deterministic subset, so the milestone remains `core_claim_plus`.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
-- Remaining secondary model-gap, prompt-gap, and task-gap experiments are documented as future extensions.
+- Remaining model-gap and prompt-gap experiments are documented as future extensions.
+- The attempted task-gap secondary experiment is packaged and scored, but not counted as a reproduced secondary claim.

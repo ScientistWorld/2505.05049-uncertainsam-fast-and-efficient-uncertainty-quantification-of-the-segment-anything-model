@@ -37,10 +37,24 @@ The relative AUC remains below the paper's full reported USAM value of 90.010,
 but the method preserves the paper's ordering and the absolute AUC is close to
 the paper's 91.710.
 
+A secondary task-uncertainty run also completed on the same 4096 COCO
+instances. It evaluates the paper's task-supervision setup: start from the mask
+chosen by SAMScore and selectively replace uncertain samples with the best
+proposal.
+
+- `sam_score`: 73.008 relative AUC, 75.037 absolute AUC
+- `mask_entropy`: 35.030 relative AUC, 71.633 absolute AUC
+- `usam_task_gap`: 64.510 relative AUC, 74.276 absolute AUC
+
+The official `task_gap` head is present and runs, but on this deterministic
+subset it does not reproduce the paper's ordering for Table 3; SAMScore ranks
+task-supervision gains better. This is therefore documented as an attempted
+secondary claim, not counted as `secondary_claims`.
+
 ## What Remains
 
-- Secondary model-gap, prompt-gap, and task-gap uncertainty experiments remain
-  for future work.
+- Secondary model-gap and prompt-gap uncertainty experiments remain for future
+  work.
 - Full-scale reproduction could run over the entire COCO validation protocol and
   add the paper's other backbone sizes.
 
@@ -58,3 +72,7 @@ the paper's 91.710.
 - The 4096-instance subset preserves the ordering but remains below the paper's
   full-COCO USAM relative AUC. The final milestone is therefore
   `core_claim_plus`, not `secondary_claims`.
+- The task-gap secondary experiment ran successfully, but `usam_task_gap`
+  reached 64.510 relative AUC versus 73.008 for SAMScore on this subset. Since
+  it does not support the paper's Table 3 ordering, it is not used to advance
+  the milestone.
