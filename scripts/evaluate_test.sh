@@ -1,15 +1,16 @@
 #!/bin/bash
-set -euo pipefail
-
+# Hidden test: scores every method directory under outputs/ (see eval/test/evaluate.py)
+# against evaluator-owned targets and writes scoring/scores_test.json.
+# No arguments. Any previous scores file is removed first; if the scorer crashes,
+# every method on disk gets the worst value of every scored metric.
+set -uo pipefail
 cd /home/user
-
-PREDICTIONS="${1:-outputs/usam_coco_large/predictions.jsonl}"
-SCORES="${2:-scoring/scores_test.json}"
-MAX_IMAGES="${MAX_IMAGES:-5000}"
-MAX_INSTANCES="${MAX_INSTANCES:-25000}"
-
-python eval/test/evaluate.py \
-  --predictions "$PREDICTIONS" \
-  --scores "$SCORES" \
-  --max-images "$MAX_IMAGES" \
-  --max-instances "$MAX_INSTANCES"
+SCORES="${SCORES_PATH:-scoring/scores_test.json}"
+OUTPUTS="${OUTPUTS_ROOT:-outputs}"
+rm -f "$SCORES"
+if ! python eval/test/evaluate.py --outputs-root "$OUTPUTS" --scores "$SCORES"; then
+  echo "[evaluate_test] scorer failed; writing worst values" >&2
+  rm -f "$SCORES"
+  python eval/test/write_failure.py "$SCORES" "$OUTPUTS"
+  exit 1
+fi

@@ -1,34 +1,34 @@
 {
   "experiments": {
     "coco_segmentation_uncertainty_large_subset": {
-      "description": "COCO validation segmentation uncertainty ranking with SAM2.1 Large; paper reports the Large-model COCO selective-correction AUC values.",
+      "description": "COCO val2017 segmentation-uncertainty ranking for frozen SAM2.1-Large single-point predictions (paper Table 4 / Table 14, COCO, Large). Paper numbers use heads trained on COCO train2017 and the full val set; the gym scores a hidden 2/3 image split of the 21,071 eligible val objects (area >= 1024) and trains on the first 40,000 train2017 images, so the paper values are context, not targets.",
       "weight": 0.6,
       "primary_metric": "selective_correction_rel_auc",
       "metrics": {
         "selective_correction_rel_auc": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Normalized AUC of mean IoU when replacing the highest-uncertainty masks first."
+          "description": "AUC of mean IoU while the most uncertain objects are replaced first, normalised between the worst and the oracle ordering of the evaluator-owned per-object gains (ties resolved in expectation)."
         },
         "selective_correction_auc": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Absolute selective-correction AUC in IoU-percent units."
+          "description": "Absolute AUC (IoU %) of the same curve."
         },
         "selective_correction_rank_corr": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Spearman rank correlation between uncertainty scores and evaluator-recomputed mask error."
+          "description": "Spearman correlation between the uncertainty and the evaluator-owned per-object gain."
         },
         "selective_correction_top10_capture": {
           "higher_is_better": true,
           "coefficient": 0.35,
-          "description": "Fraction of oracle top-decile mask-error mass captured by the method's top-decile uncertainty ranking."
+          "description": "Share of the oracle top-decile gain captured by the method's top-decile uncertainty."
         },
         "added_uncertainty_params_M": {
           "higher_is_better": false,
           "coefficient": -0.05,
-          "description": "Additional uncertainty-estimator parameters in millions, penalizing improvements that rely on much larger heads."
+          "description": "Parameters (millions) of everything the method adds on top of the frozen SAM2.1-L, counted by the evaluator from the method's estimator/ weights; above 22.44M (10% of SAM2.1-L) the run fails."
         }
       },
       "results": {
@@ -44,43 +44,45 @@
           "selective_correction_auc": 90.095,
           "added_uncertainty_params_M": 0.0
         },
-        "usam_iou_large": {
+        "usam": {
           "type": "proposed",
           "selective_correction_rel_auc": 90.01,
           "selective_correction_auc": 91.71,
-          "added_uncertainty_params_M": 0.526
+          "added_uncertainty_params_M": 1.052
         }
-      }
+      },
+      "_paper_reference_note": "Paper Table 14 (COCO, Large): Oracle 92.735 / Worst 82.473 abs AUC; USAM_L 91.710 abs = 90.01 rel. Released SA-V-trained heads are not the paper's COCO setting.",
+      "_method_note": "paper: UncertainSAM (USAM_L head) trained on COCO; gym method key 'usam' = one method that supplies both experiments (iou_large + prompt_gap heads, 2 x 0.526M params)"
     },
     "coco_prompt_uncertainty_large_subset": {
-      "description": "COCO validation prompt uncertainty ranking with SAM2.1 Large; paper Table 2 replaces single-point prompts with refined multi-point prompts for uncertain samples.",
+      "description": "COCO val2017 prompt-uncertainty ranking: the most uncertain single-point predictions are replaced by 8-point refined-prompt predictions (paper Table 2 / Table 12, COCO, Large; heads trained on COCO). Same hidden split and training scale as the segmentation experiment.",
       "weight": 0.4,
       "primary_metric": "prompt_refinement_rel_auc",
       "metrics": {
         "prompt_refinement_rel_auc": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Normalized AUC of mean IoU when replacing the highest-uncertainty single-point prompts with refined prompts first."
+          "description": "AUC of mean IoU while the most uncertain objects are replaced first, normalised between the worst and the oracle ordering of the evaluator-owned per-object gains (ties resolved in expectation)."
         },
         "prompt_refinement_auc": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Absolute prompt-refinement AUC in IoU-percent units."
+          "description": "Absolute AUC (IoU %) of the same curve."
         },
         "prompt_refinement_rank_corr": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Spearman rank correlation between uncertainty scores and evaluator-recomputed refined-prompt IoU gain."
+          "description": "Spearman correlation between the uncertainty and the evaluator-owned per-object gain."
         },
         "prompt_refinement_top10_capture": {
           "higher_is_better": true,
           "coefficient": 0.35,
-          "description": "Fraction of oracle top-decile refined-prompt gain captured by the method's top-decile uncertainty ranking."
+          "description": "Share of the oracle top-decile gain captured by the method's top-decile uncertainty."
         },
         "added_uncertainty_params_M": {
           "higher_is_better": false,
           "coefficient": -0.05,
-          "description": "Additional uncertainty-estimator parameters in millions, penalizing improvements that rely on much larger heads."
+          "description": "Parameters (millions) of everything the method adds on top of the frozen SAM2.1-L, counted by the evaluator from the method's estimator/ weights; above 22.44M (10% of SAM2.1-L) the run fails."
         }
       },
       "results": {
@@ -96,13 +98,15 @@
           "prompt_refinement_auc": 74.464,
           "added_uncertainty_params_M": 0.0
         },
-        "usam_prompt_gap": {
+        "usam": {
           "type": "proposed",
           "prompt_refinement_rel_auc": 78.89,
           "prompt_refinement_auc": 75.039,
-          "added_uncertainty_params_M": 0.526
+          "added_uncertainty_params_M": 1.052
         }
-      }
+      },
+      "_paper_reference_note": "Paper Table 12 (COCO): Oracle 76.159 / Worst 70.854; Delta*_XP trained on COCO 75.039 abs (78.89 rel); trained on SA-V 74.824 abs (74.8 rel).",
+      "_method_note": "paper: UncertainSAM (Delta*_XP head) trained on COCO; gym method key 'usam' = one method that supplies both experiments (iou_large + prompt_gap heads, 2 x 0.526M params)"
     }
   }
 }

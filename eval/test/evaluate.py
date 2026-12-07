@@ -1,360 +1,355 @@
 #!/usr/bin/env python3
-"""Held-out test-slice scorer for COCO uncertainty prediction artifacts."""
+"""Hidden-test scorer for the COCO / SAM2.1-Large mask-uncertainty benchmark.
+
+Scores every method found on disk against evaluator-owned targets
+(eval/test/test_targets.json) and writes scoring/scores_test.json.
+
+A *method* is a directory ``outputs/<name>/`` that holds
+
+  predictions.jsonl  one JSON record per benchmark object:
+                     {"object_id": int,
+                      "seg_uncertainty":    [u0, u1, u2],
+                      "prompt_uncertainty": [g0, g1, g2]}
+                     one value per single-point proposal, in SAM2's multimask
+                     order; higher = less reliable mask / larger expected gain
+                     from the refined prompt.
+  estimator/         the learned parameters of everything the method adds on
+                     top of the frozen SAM2.1-L (.pt/.pth/.ckpt torch tensors,
+                     .npz/.npy arrays, .safetensors, .json numeric leaves); may
+                     be empty for parameter-free methods.
+
+Only those uncertainty values and the estimator's parameter count are taken
+from the method. Proposal masks, IoUs, ground truth, the refined-prompt side,
+proposal selection, normalisation, the baselines and the object set are all
+fixed by this directory. A method whose output is missing, incomplete,
+duplicated, non-finite, or whose estimator is missing/unreadable/over the
+parameter cap is scored as failed: the worst value of every scored metric in
+every experiment.
+"""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+import math
+import struct
+import sys
+import traceback
 from pathlib import Path
 
 import numpy as np
-from pycocotools import mask as mask_utils
-from pycocotools.coco import COCO
-
 
 WORKSPACE = Path(__file__).resolve().parents[2]
-SEGMENTATION_EXPERIMENT = "coco_segmentation_uncertainty_large_subset"
-PROMPT_EXPERIMENT = "coco_prompt_uncertainty_large_subset"
-TRAIN_SPLIT_SEED = "usam-coco-visible-train"
-TEST_SPLIT_SEED = "usam-coco-heldout-test"
-SPLIT_BUCKET = 1
-SLICE_NAME = "test"
-AUX_PARAMS_M = 0.525825
+TARGETS = Path(__file__).resolve().parent / "test_targets.json"
+SLICE = "test"
+SEG = "coco_segmentation_uncertainty_large_subset"
+PROMPT = "coco_prompt_uncertainty_large_subset"
+BASELINES = ("sam_score", "mask_entropy")
+DEFAULT_METHOD = "usam"          # entry written when no method is on disk at all
+PARAM_CAP_M = 22.44              # 10% of the frozen SAM2.1-L backbone (224.4M)
 TOP_FRACTION = 0.10
+WEIGHT_SUFFIXES = {".pt", ".pth", ".ckpt", ".npz", ".npy", ".safetensors", ".json"}
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--predictions", default="outputs/usam_coco_large/predictions.jsonl")
-    parser.add_argument("--scores", default="scoring/scores_test.json")
-    parser.add_argument("--coco-root", default="data/downloads/coco")
-    parser.add_argument("--max-images", type=int, default=5000)
-    parser.add_argument("--max-instances", type=int, default=25000)
-    parser.add_argument("--min-area", type=float, default=1024.0)
-    return parser.parse_args()
+class MethodFailure(Exception):
+    pass
 
 
-def reference_methods(experiment: str) -> set[str]:
-    reference_path = WORKSPACE / "scoring" / "reference.json"
-    if not reference_path.exists():
-        return set()
-    reference = json.loads(reference_path.read_text(encoding="utf-8"))
-    return set(reference.get("experiments", {}).get(experiment, {}).get("results", {}))
-
-
-def read_predictions(path: Path) -> list[dict]:
-    if not path.exists():
-        raise FileNotFoundError(f"Missing method predictions: {path}")
-    records = []
-    with path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if line:
-                records.append(json.loads(line))
-    if not records:
-        raise ValueError(f"No prediction records found in {path}")
-    return records
-
-
-def select_annotations(coco: COCO, max_images: int, max_instances: int, min_area: float) -> list[tuple[dict, dict]]:
-    selected: list[tuple[dict, dict]] = []
-    total = 0
-    for image_id in sorted(coco.getImgIds()):
-        ann_ids = coco.getAnnIds(imgIds=[image_id], iscrowd=False)
-        anns = [
-            ann
-            for ann in coco.loadAnns(ann_ids)
-            if ann.get("area", 0.0) >= min_area
-            and ann.get("bbox", [0, 0, 0, 0])[2] > 0
-            and ann.get("bbox", [0, 0, 0, 0])[3] > 0
-        ]
-        if not anns:
-            continue
-        remaining = max_instances - total
-        if remaining <= 0:
-            break
-        image_info = coco.loadImgs([image_id])[0]
-        selected.extend((image_info, ann) for ann in anns[:remaining])
-        total += min(len(anns), remaining)
-        if len({img["id"] for img, _ in selected}) >= max_images or total >= max_instances:
-            break
-    return selected
-
-
-def split_bucket(seed: str, image_id: int, ann_id: int) -> int:
-    token = f"{seed}:{image_id}:{ann_id}".encode("utf-8")
-    digest = hashlib.blake2b(token, digest_size=8).digest()
-    return int.from_bytes(digest, "big") % 2
-
-
-def slice_items(items: list[tuple[dict, dict]]) -> list[tuple[dict, dict]]:
-    return [
-        (image_info, ann)
-        for image_info, ann in items
-        if split_bucket(TRAIN_SPLIT_SEED, int(ann["image_id"]), int(ann["id"])) != 0
-        and split_bucket(TEST_SPLIT_SEED, int(ann["image_id"]), int(ann["id"])) == SPLIT_BUCKET
-    ]
-
-
-def record_index(records: list[dict]) -> dict[tuple[int, int], dict]:
-    indexed = {}
-    for record in records:
-        key = (int(record["image_id"]), int(record["ann_id"]))
-        if key in indexed:
-            raise ValueError(f"Duplicate prediction record for image_id={key[0]} ann_id={key[1]}")
-        indexed[key] = record
-    return indexed
-
-
-def decode_rle(rle: dict) -> np.ndarray:
-    encoded = {"size": rle["size"], "counts": rle["counts"].encode("ascii")}
-    return mask_utils.decode(encoded).astype(bool)
-
-
-def mask_iou(pred: np.ndarray, gt: np.ndarray) -> float:
-    union = np.logical_or(pred, gt).sum()
-    if union == 0:
-        return 0.0
-    return float(np.logical_and(pred, gt).sum() / union)
-
-
-def method_name_from_field(field: str) -> str | None:
-    aliases = {
-        "proposal_sam_scores": "sam_score",
-        "proposal_mask_entropies": "mask_entropy",
-        "proposal_usam_iou_large": "usam_iou_large",
-        "proposal_usam_prompt_gap": "usam_prompt_gap",
+# ----------------------------------------------------------------------------- targets
+def load_targets(path: Path) -> dict:
+    t = json.loads(path.read_text(encoding="utf-8"))
+    ids = np.asarray(t["object_id"], dtype=np.int64)
+    prop = np.asarray(t["proposal_iou"], dtype=np.float64)
+    if prop.shape != (len(ids), 3) or len(set(ids.tolist())) != len(ids):
+        raise ValueError("malformed targets file")
+    best = np.argmax(prop, axis=1)
+    rows = np.arange(len(ids))
+    return {
+        "object_id": ids,
+        "best_idx": best,
+        "best_iou": prop[rows, best],
+        "refined_iou": np.asarray(t["refined_iou"], dtype=np.float64),
+        "sam_score": np.asarray(t["sam_score"], dtype=np.float64)[rows, best],
+        "mask_entropy": np.asarray(t["mask_entropy"], dtype=np.float64)[rows, best],
     }
-    if field in aliases:
-        return aliases[field]
-    for prefix in (
-        "proposal_uncertainty_",
-        "proposal_confidence_",
-        "proposal_iou_",
-        "proposal_score_",
-    ):
-        if field.startswith(prefix):
-            return field.removeprefix("proposal_")
-    return None
 
 
-def field_is_uncertainty(field: str) -> bool:
-    if field in {"proposal_mask_entropies", "proposal_usam_prompt_gap"}:
-        return True
-    return field.startswith("proposal_uncertainty_") or field.endswith("_uncertainty") or field.endswith("_gap")
+# ----------------------------------------------------------------------------- metrics
+def tie_average(keys_sorted: np.ndarray, values_sorted: np.ndarray) -> np.ndarray:
+    """Replace values inside runs of equal keys by the run mean (= expectation
+    over a random order inside ties)."""
+    n = len(keys_sorted)
+    if n == 0:
+        return values_sorted
+    change = np.flatnonzero(np.diff(keys_sorted) != 0) + 1
+    starts = np.concatenate([[0], change])
+    lengths = np.diff(np.concatenate([starts, [n]]))
+    means = np.add.reduceat(values_sorted, starts) / lengths
+    return np.repeat(means, lengths)
 
 
-def candidate_fields(record: dict, num_proposals: int) -> dict[str, str]:
-    fields = {}
-    for field, value in record.items():
-        name = method_name_from_field(field)
-        if name is None or not isinstance(value, list) or len(value) != num_proposals:
-            continue
-        try:
-            np.asarray(value, dtype=np.float64)
-        except (TypeError, ValueError):
-            continue
-        fields[name] = field
-    return fields
+def curve_auc(base_sum: float, deltas_in_order: np.ndarray, n: int) -> float:
+    """Trapezoidal AUC of the mean-IoU curve over correction fractions 0..1."""
+    ys = (base_sum + np.concatenate([[0.0], np.cumsum(deltas_in_order)])) / n
+    return float(((ys[0] + ys[-1]) / 2.0 + ys[1:-1].sum()) / n)
 
 
-def params_for_method(method_name: str) -> float:
-    if method_name in {"sam_score", "mask_entropy"}:
-        return 0.0
-    if method_name.startswith("usam_"):
-        return AUX_PARAMS_M
-    return 0.0
+def ranked_deltas(delta: np.ndarray, u: np.ndarray) -> np.ndarray:
+    order = np.argsort(-u, kind="mergesort")
+    return tie_average(-u[order], delta[order])
 
 
-def verify_and_measure(records: list[dict], coco: COCO, expected_items: list[tuple[dict, dict]]) -> dict[str, np.ndarray]:
-    indexed = record_index(records)
-    values: dict[str, list[float]] = {
-        "best_iou": [],
-        "refined_iou": [],
-    }
-    common_fields: dict[str, str] | None = None
-
-    for _, ann in expected_items:
-        key = (int(ann["image_id"]), int(ann["id"]))
-        if key not in indexed:
-            raise ValueError(f"Missing prediction record for {SLICE_NAME} image_id={key[0]} ann_id={key[1]}")
-        record = indexed[key]
-        gt = coco.annToMask(ann).astype(bool)
-        proposal_masks = [decode_rle(rle) for rle in record["proposal_rles"]]
-        proposal_ious = np.asarray([mask_iou(mask, gt) for mask in proposal_masks], dtype=np.float64)
-        if len(proposal_ious) == 0:
-            raise ValueError(f"No proposals for ann_id={ann['id']}")
-        chosen = int(np.argmax(proposal_ious))
-
-        fields = candidate_fields(record, len(proposal_ious))
-        common_fields = fields if common_fields is None else {name: field for name, field in common_fields.items() if name in fields}
-        for method_name, field in fields.items():
-            arr = np.asarray(record[field], dtype=np.float64)
-            uncertainty = arr[chosen] if field_is_uncertainty(field) else 1.0 - arr[chosen]
-            values.setdefault(method_name, []).append(float(uncertainty))
-
-        refined_masks = [decode_rle(rle) for rle in record["refined_prompt_rles"]]
-        refined_ious = np.asarray([mask_iou(mask, gt) for mask in refined_masks], dtype=np.float64)
-        if len(refined_ious) == 0:
-            raise ValueError(f"No refined-prompt proposals for ann_id={ann['id']}")
-        values["best_iou"].append(float(proposal_ious[chosen]))
-        values["refined_iou"].append(float(refined_ious.max()))
-
-    common_names = set(common_fields or {})
-    measured = {key: np.asarray(val, dtype=np.float64) for key, val in values.items() if key in {"best_iou", "refined_iou"} or key in common_names}
-    missing = sorted(name for name, val in values.items() if name not in measured and name not in {"best_iou", "refined_iou"} and val)
-    if missing:
-        raise ValueError("Candidate uncertainty fields were not present on every scored record: " + ", ".join(missing))
-    return measured
-
-
-def selective_replacement_auc(base: np.ndarray, replacement: np.ndarray, uncertainty: np.ndarray) -> float:
-    n = len(base)
-    order = np.argsort(-uncertainty)
-    corrected = base.copy()
-    xs = np.linspace(0.0, 1.0, n + 1)
-    ys = [float(corrected.mean())]
-    for idx in order:
-        corrected[idx] = replacement[idx]
-        ys.append(float(corrected.mean()))
-    return float(np.trapezoid(np.asarray(ys), xs))
-
-
-def method_metrics(base: np.ndarray, replacement: np.ndarray, uncertainty: np.ndarray, oracle_auc: float, worst_auc: float) -> tuple[float, float]:
-    auc = selective_replacement_auc(base, replacement, uncertainty)
-    denom = oracle_auc - worst_auc
-    rel_auc = 0.0 if abs(denom) < 1e-12 else 100.0 * (auc - worst_auc) / denom
-    return float(auc * 100.0), float(rel_auc)
-
-
-def rankdata(values: np.ndarray) -> np.ndarray:
-    order = np.argsort(values, kind="mergesort")
-    ranks = np.empty(len(values), dtype=np.float64)
-    sorted_values = values[order]
-    start = 0
-    while start < len(values):
-        end = start + 1
-        while end < len(values) and sorted_values[end] == sorted_values[start]:
-            end += 1
-        ranks[order[start:end]] = 0.5 * (start + end - 1)
-        start = end
+def average_ranks(x: np.ndarray) -> np.ndarray:
+    n = len(x)
+    order = np.argsort(x, kind="mergesort")
+    xs = x[order]
+    change = np.flatnonzero(np.diff(xs) != 0) + 1
+    starts = np.concatenate([[0], change])
+    ends = np.concatenate([change, [n]])
+    ranks = np.empty(n, dtype=np.float64)
+    ranks[order] = np.repeat((starts + ends - 1) / 2.0, ends - starts)
     return ranks
 
 
-def rank_correlation(target: np.ndarray, uncertainty: np.ndarray) -> float:
-    target_ranks = rankdata(target)
-    uncertainty_ranks = rankdata(uncertainty)
-    target_centered = target_ranks - target_ranks.mean()
-    uncertainty_centered = uncertainty_ranks - uncertainty_ranks.mean()
-    denom = np.sqrt(np.sum(target_centered**2) * np.sum(uncertainty_centered**2))
-    if denom < 1e-12:
-        return 0.0
-    return float(np.sum(target_centered * uncertainty_centered) / denom)
+def spearman(target: np.ndarray, u: np.ndarray) -> float:
+    a = average_ranks(target)
+    b = average_ranks(u)
+    a -= a.mean()
+    b -= b.mean()
+    den = math.sqrt(float(np.sum(a * a)) * float(np.sum(b * b)))
+    return 0.0 if den < 1e-12 else float(np.sum(a * b) / den)
 
 
-def top_fraction_capture(target: np.ndarray, uncertainty: np.ndarray, fraction: float = TOP_FRACTION) -> float:
-    k = max(1, int(np.ceil(len(target) * fraction)))
-    selected = np.argsort(-uncertainty)[:k]
-    oracle = np.argsort(-target)[:k]
-    denom = float(np.sum(target[oracle]))
-    if abs(denom) < 1e-12:
-        return 0.0
-    return float(100.0 * np.sum(target[selected]) / denom)
+class Task:
+    """One selective-replacement experiment with evaluator-owned base/replacement."""
 
+    def __init__(self, base: np.ndarray, replacement: np.ndarray):
+        self.n = len(base)
+        self.base_sum = float(base.sum())
+        self.delta = replacement - base
+        self.oracle = curve_auc(self.base_sum, np.sort(self.delta)[::-1], self.n)
+        self.worst = curve_auc(self.base_sum, np.sort(self.delta), self.n)
+        self.k = max(1, int(math.ceil(self.n * TOP_FRACTION)))
+        srt = np.sort(self.delta)
+        self.top_oracle = float(srt[::-1][: self.k].sum())
+        self.top_worst = float(srt[: self.k].sum())
 
-def method_keys(measured: dict[str, np.ndarray], experiment: str) -> list[str]:
-    special = {"best_iou", "refined_iou"}
-    expected = reference_methods(experiment)
-    available = sorted(name for name in measured if name not in special)
-    if not expected:
-        return available
-    return [name for name in sorted(expected) if name in available]
-
-
-def main() -> None:
-    args = parse_args()
-    predictions_path = (WORKSPACE / args.predictions).resolve()
-    scores_path = (WORKSPACE / args.scores).resolve()
-    coco_root = (WORKSPACE / args.coco_root).resolve()
-
-    records = read_predictions(predictions_path)
-    coco = COCO(str(coco_root / "annotations" / "instances_val2017.json"))
-    all_items = select_annotations(coco, args.max_images, args.max_instances, args.min_area)
-    expected_items = slice_items(all_items)
-    if not expected_items:
-        raise ValueError(f"The {SLICE_NAME} split selected no instances")
-    measured = verify_and_measure(records, coco, expected_items)
-
-    ious = measured["best_iou"]
-    perfect_replacement = np.ones_like(ious)
-    true_error = perfect_replacement - ious
-    oracle_auc = selective_replacement_auc(ious, perfect_replacement, true_error)
-    worst_auc = selective_replacement_auc(ious, perfect_replacement, -true_error)
-
-    segmentation_results = {}
-    segmentation_methods = method_keys(measured, SEGMENTATION_EXPERIMENT)
-    for name in segmentation_methods:
-        auc, rel_auc = method_metrics(ious, perfect_replacement, measured[name], oracle_auc, worst_auc)
-        segmentation_results[name] = {
-            "selective_correction_rel_auc": rel_auc,
-            "selective_correction_auc": auc,
-            "selective_correction_rank_corr": rank_correlation(true_error, measured[name]),
-            "selective_correction_top10_capture": top_fraction_capture(true_error, measured[name]),
-            "added_uncertainty_params_M": params_for_method(name),
+    def scores(self, u: np.ndarray, prefix: str) -> dict:
+        d = ranked_deltas(self.delta, u)
+        auc = curve_auc(self.base_sum, d, self.n)
+        return {
+            f"{prefix}_rel_auc": 100.0 * (auc - self.worst) / (self.oracle - self.worst),
+            f"{prefix}_auc": 100.0 * auc,
+            f"{prefix}_rank_corr": spearman(self.delta, u),
+            f"{prefix}_top10_capture": 100.0 * float(d[: self.k].sum()) / self.top_oracle,
         }
 
-    refined_ious = measured["refined_iou"]
-    prompt_gain = refined_ious - ious
-    prompt_oracle_auc = selective_replacement_auc(ious, refined_ious, prompt_gain)
-    prompt_worst_auc = selective_replacement_auc(ious, refined_ious, -prompt_gain)
-    prompt_results = {}
-    prompt_methods = method_keys(measured, PROMPT_EXPERIMENT)
-    for name in prompt_methods:
-        auc, rel_auc = method_metrics(ious, refined_ious, measured[name], prompt_oracle_auc, prompt_worst_auc)
-        prompt_results[name] = {
-            "prompt_refinement_rel_auc": rel_auc,
-            "prompt_refinement_auc": auc,
-            "prompt_refinement_rank_corr": rank_correlation(prompt_gain, measured[name]),
-            "prompt_refinement_top10_capture": top_fraction_capture(prompt_gain, measured[name]),
-            "added_uncertainty_params_M": params_for_method(name),
+    def worst_scores(self, prefix: str) -> dict:
+        return {
+            f"{prefix}_rel_auc": 0.0,
+            f"{prefix}_auc": 100.0 * self.worst,
+            f"{prefix}_rank_corr": -1.0,
+            f"{prefix}_top10_capture": 100.0 * self.top_worst / self.top_oracle,
         }
 
+
+# ----------------------------------------------------------------------------- method io
+def _vector(value, field: str, oid) -> list[float]:
+    if not isinstance(value, list) or len(value) != 3:
+        raise MethodFailure(f"object {oid}: '{field}' must be a list of 3 numbers")
+    out = []
+    for x in value:
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+            raise MethodFailure(f"object {oid}: '{field}' has a non-numeric value")
+        x = float(x)
+        if not math.isfinite(x):
+            raise MethodFailure(f"object {oid}: '{field}' has a non-finite value")
+        out.append(x)
+    return out
+
+
+def load_uncertainties(path: Path, object_ids: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    if not path.is_file():
+        raise MethodFailure("predictions.jsonl missing")
+    index = {int(o): i for i, o in enumerate(object_ids.tolist())}
+    n = len(object_ids)
+    seg = np.zeros((n, 3))
+    prm = np.zeros((n, 3))
+    seen = np.zeros(n, dtype=bool)
+    with path.open("r", encoding="utf-8") as fh:
+        for line_no, line in enumerate(fh, 1):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                raise MethodFailure(f"predictions.jsonl line {line_no}: invalid JSON") from None
+            if not isinstance(rec, dict) or "object_id" not in rec:
+                raise MethodFailure(f"predictions.jsonl line {line_no}: no object_id")
+            oid = rec["object_id"]
+            if isinstance(oid, bool) or not isinstance(oid, (int, float)) or float(oid) != int(oid):
+                raise MethodFailure(f"predictions.jsonl line {line_no}: object_id must be an integer")
+            i = index.get(int(oid))
+            if i is None:
+                continue  # objects of the other slice are ignored
+            if seen[i]:
+                raise MethodFailure(f"object {oid} appears twice")
+            seen[i] = True
+            seg[i] = _vector(rec.get("seg_uncertainty"), "seg_uncertainty", oid)
+            prm[i] = _vector(rec.get("prompt_uncertainty"), "prompt_uncertainty", oid)
+    if not seen.all():
+        raise MethodFailure(f"{int((~seen).sum())} of {n} {SLICE} objects have no record")
+    return seg, prm
+
+
+def _count_nested(obj) -> int:
+    try:
+        import torch  # noqa: WPS433
+        if isinstance(obj, torch.Tensor):
+            return int(obj.numel())
+    except ImportError:
+        pass
+    if isinstance(obj, np.ndarray):
+        return int(obj.size)
+    if isinstance(obj, dict):
+        return sum(_count_nested(v) for v in obj.values())
+    if isinstance(obj, (list, tuple)):
+        return sum(_count_nested(v) for v in obj)
+    if isinstance(obj, bool):
+        return 0
+    if isinstance(obj, (int, float)):
+        return 1
+    return 0
+
+
+def _count_file(p: Path) -> int:
+    suf = p.suffix.lower()
+    if suf in (".pt", ".pth", ".ckpt"):
+        import torch
+        return _count_nested(torch.load(p, map_location="cpu", weights_only=True))
+    if suf == ".npz":
+        with np.load(p, allow_pickle=False) as z:
+            return int(sum(z[k].size for k in z.files))
+    if suf == ".npy":
+        return int(np.load(p, allow_pickle=False).size)
+    if suf == ".safetensors":
+        with p.open("rb") as fh:
+            (hlen,) = struct.unpack("<Q", fh.read(8))
+            header = json.loads(fh.read(hlen))
+        return int(sum(int(np.prod(v["shape"])) for k, v in header.items() if k != "__metadata__"))
+    if suf == ".json":
+        return _count_nested(json.loads(p.read_text(encoding="utf-8")))
+    raise MethodFailure(f"estimator file {p.name}: unsupported format")
+
+
+def estimator_params_m(est_dir: Path) -> float:
+    if not est_dir.is_dir():
+        raise MethodFailure("estimator/ directory missing (declare the method's learned parameters there)")
+    total = 0
+    for p in sorted(est_dir.rglob("*")):
+        if p.is_dir():
+            continue
+        if p.suffix.lower() not in WEIGHT_SUFFIXES:
+            raise MethodFailure(f"estimator file {p.name}: unsupported format")
+        try:
+            total += _count_file(p)
+        except MethodFailure:
+            raise
+        except Exception as exc:  # unreadable weights cannot be counted
+            raise MethodFailure(f"estimator file {p.name}: unreadable ({type(exc).__name__})") from None
+    params = total / 1e6
+    if params > PARAM_CAP_M:
+        raise MethodFailure(f"estimator has {params:.2f}M parameters, above the {PARAM_CAP_M}M cap")
+    return params
+
+
+def discover_methods(outputs_root: Path) -> tuple[dict[str, Path], list[str]]:
+    methods, skipped = {}, []
+    if outputs_root.is_dir():
+        for d in sorted(outputs_root.iterdir()):
+            if not d.is_dir() or d.name.startswith((".", "_")):
+                continue
+            if not ((d / "predictions.jsonl").exists() or (d / "estimator").exists()):
+                continue
+            if d.name in BASELINES:
+                skipped.append(d.name)
+                continue
+            methods[d.name] = d
+    return methods, skipped
+
+
+# ----------------------------------------------------------------------------- main
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--outputs-root", default=str(WORKSPACE / "outputs"))
+    ap.add_argument("--scores", default=str(WORKSPACE / "scoring" / "scores_test.json"))
+    ap.add_argument("--targets", default=str(TARGETS))
+    args = ap.parse_args()
+    scores_path = Path(args.scores)
+
+    tg = load_targets(Path(args.targets))
+    ids = tg["object_id"]
+    rows = np.arange(len(ids))
+    seg_task = Task(tg["best_iou"], np.ones_like(tg["best_iou"]))
+    prm_task = Task(tg["best_iou"], tg["refined_iou"])
+
+    results = {SEG: {}, PROMPT: {}}
+    for name, u in (("sam_score", 1.0 - tg["sam_score"]), ("mask_entropy", tg["mask_entropy"])):
+        results[SEG][name] = {**seg_task.scores(u, "selective_correction"), "added_uncertainty_params_M": 0.0}
+        results[PROMPT][name] = {**prm_task.scores(u, "prompt_refinement"), "added_uncertainty_params_M": 0.0}
+
+    methods, skipped = discover_methods(Path(args.outputs_root))
+    failures = {}
+    if not methods:
+        failures[DEFAULT_METHOD] = "no method directory with predictions.jsonl under outputs/"
+    for name, d in methods.items():
+        try:
+            params = estimator_params_m(d / "estimator")
+            seg_u, prm_u = load_uncertainties(d / "predictions.jsonl", ids)
+            results[SEG][name] = {**seg_task.scores(seg_u[rows, tg["best_idx"]], "selective_correction"),
+                                  "added_uncertainty_params_M": params}
+            results[PROMPT][name] = {**prm_task.scores(prm_u[rows, tg["best_idx"]], "prompt_refinement"),
+                                     "added_uncertainty_params_M": params}
+        except MethodFailure as exc:
+            failures[name] = str(exc)
+    for name in failures:
+        results[SEG][name] = {**seg_task.worst_scores("selective_correction"), "added_uncertainty_params_M": PARAM_CAP_M}
+        results[PROMPT][name] = {**prm_task.worst_scores("prompt_refinement"), "added_uncertainty_params_M": PARAM_CAP_M}
+
+    diag = {
+        "slice": SLICE,
+        "num_instances": int(len(ids)),
+        "methods": sorted(results[SEG]),
+        "failed_methods": failures,
+        "skipped_reserved_names": skipped,
+        "parameter_cap_M": PARAM_CAP_M,
+    }
     scores = {
         "experiments": {
-            SEGMENTATION_EXPERIMENT: {
-                "results": segmentation_results,
-                "_diagnostics": {
-                    "slice": SLICE_NAME,
-                    "num_instances": len(expected_items),
-                    "num_total_pool_instances": len(all_items),
-                    "mean_iou": float(ious.mean() * 100.0),
-                    "oracle_auc": float(oracle_auc * 100.0),
-                    "worst_auc": float(worst_auc * 100.0),
-                    "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                    "methods": segmentation_methods,
-                },
-            },
-            PROMPT_EXPERIMENT: {
-                "results": prompt_results,
-                "_diagnostics": {
-                    "slice": SLICE_NAME,
-                    "num_instances": len(expected_items),
-                    "num_total_pool_instances": len(all_items),
-                    "mean_single_prompt_iou": float(ious.mean() * 100.0),
-                    "mean_refined_prompt_iou": float(refined_ious.mean() * 100.0),
-                    "oracle_auc": float(prompt_oracle_auc * 100.0),
-                    "worst_auc": float(prompt_worst_auc * 100.0),
-                    "predictions": str(predictions_path.relative_to(WORKSPACE)),
-                    "methods": prompt_methods,
-                },
-            },
+            SEG: {"results": results[SEG], "_diagnostics": {
+                **diag, "mean_iou": 100.0 * float(tg["best_iou"].mean()),
+                "oracle_auc": 100.0 * seg_task.oracle, "worst_auc": 100.0 * seg_task.worst}},
+            PROMPT: {"results": results[PROMPT], "_diagnostics": {
+                **diag, "mean_single_prompt_iou": 100.0 * float(tg["best_iou"].mean()),
+                "mean_refined_prompt_iou": 100.0 * float(tg["refined_iou"].mean()),
+                "oracle_auc": 100.0 * prm_task.oracle, "worst_auc": 100.0 * prm_task.worst}},
         }
     }
     scores_path.parent.mkdir(parents=True, exist_ok=True)
     scores_path.write_text(json.dumps(scores, indent=2, sort_keys=True), encoding="utf-8")
-    print(json.dumps(scores, indent=2, sort_keys=True))
+    for exp in (SEG, PROMPT):
+        for name, r in sorted(scores["experiments"][exp]["results"].items()):
+            prim = r.get("selective_correction_rel_auc", r.get("prompt_refinement_rel_auc"))
+            print(f"[{SLICE}] {exp} {name}: rel_auc={prim:.3f} params={r['added_uncertainty_params_M']:.3f}M")
+    for name, why in failures.items():
+        print(f"[{SLICE}] FAILED {name}: {why}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

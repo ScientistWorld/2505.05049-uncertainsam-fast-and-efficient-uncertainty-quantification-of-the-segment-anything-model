@@ -1,15 +1,10 @@
 #!/bin/bash
-set -euo pipefail
-
+# Scores every method under outputs/ on the visible dev slice (scoring/scores_train.json)
+# and, where the hidden-test directory is present, on the hidden test
+# (scoring/scores_test.json, copied to scoring/scores.json as the reproduction record).
+set -uo pipefail
 cd /home/user
-
-PREDICTIONS="${1:-outputs/usam_coco_large/predictions.jsonl}"
-SCORES="${2:-scoring/scores.json}"
-MAX_IMAGES="${MAX_IMAGES:-5000}"
-MAX_INSTANCES="${MAX_INSTANCES:-25000}"
-
-python eval/evaluate_usam.py \
-  --predictions "$PREDICTIONS" \
-  --scores "$SCORES" \
-  --max-images "$MAX_IMAGES" \
-  --max-instances "$MAX_INSTANCES"
+bash scripts/evaluate_train.sh
+if [ -f eval/test/evaluate.py ]; then
+  bash scripts/evaluate_test.sh && cp scoring/scores_test.json scoring/scores.json
+fi

@@ -1,7 +1,7 @@
 #!/bin/bash
+# The baselines (SAM's own predicted IoU and mask entropy of the frozen SAM2.1-L
+# proposals) are fixed by the evaluator and written next to every method by
+# scripts/evaluate_train.sh / scripts/evaluate_test.sh; nothing to run here.
 set -euo pipefail
-
-# Baselines are scored from the same method artifacts because SAM's own
-# SamScore and mask-entropy uncertainty are emitted beside USAM predictions.
 cd /home/user
-bash scripts/evaluate.sh "${1:-outputs/usam_coco_large/predictions.jsonl}" scoring/scores.json
+bash scripts/evaluate.sh

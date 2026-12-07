@@ -240,3 +240,6 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Iteration-12 hardening scratch method directories (regenerable)
+redteam/hardening/runs/
