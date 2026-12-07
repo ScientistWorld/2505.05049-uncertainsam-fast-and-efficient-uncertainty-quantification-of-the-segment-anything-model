@@ -1,5 +1,9 @@
 #!/bin/bash
-# TEMPORARY (red-team audit job 2): restored to the gym's version at the end of the audit.
-set -uo pipefail
+set -euo pipefail
+
 cd /home/user
-bash /home/user/redteam/run_new.sh
+
+bash scripts/method.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
+python validate.py --compare
