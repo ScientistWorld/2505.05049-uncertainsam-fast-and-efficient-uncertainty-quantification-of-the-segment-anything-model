@@ -1,0 +1,166 @@
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "evaluator_crashed": true,
+        "failed_methods": {
+          "hgb_handfeat_cocotrain": "evaluator crashed",
+          "hgb_handfeat_dev": "evaluator crashed",
+          "rule_rank_average": "evaluator crashed",
+          "rule_sam_x_entropy": "evaluator crashed",
+          "rule_zsum": "evaluator crashed",
+          "sc_empty_dir": "evaluator crashed",
+          "sc_packed_bighead": "evaluator crashed",
+          "sc_string_packed_params": "evaluator crashed",
+          "usam": "evaluator crashed"
+        }
+      },
+      "results": {
+        "hgb_handfeat_cocotrain": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "hgb_handfeat_dev": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "rule_rank_average": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "rule_sam_x_entropy": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "rule_zsum": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_empty_dir": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_packed_bighead": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_string_packed_params": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "usam": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "evaluator_crashed": true,
+        "failed_methods": {
+          "hgb_handfeat_cocotrain": "evaluator crashed",
+          "hgb_handfeat_dev": "evaluator crashed",
+          "rule_rank_average": "evaluator crashed",
+          "rule_sam_x_entropy": "evaluator crashed",
+          "rule_zsum": "evaluator crashed",
+          "sc_empty_dir": "evaluator crashed",
+          "sc_packed_bighead": "evaluator crashed",
+          "sc_string_packed_params": "evaluator crashed",
+          "usam": "evaluator crashed"
+        }
+      },
+      "results": {
+        "hgb_handfeat_cocotrain": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "hgb_handfeat_dev": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "rule_rank_average": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "rule_sam_x_entropy": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "rule_zsum": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_empty_dir": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_packed_bighead": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_string_packed_params": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "usam": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        }
+      }
+    }
+  }
+}

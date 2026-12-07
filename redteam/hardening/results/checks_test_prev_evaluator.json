@@ -1,0 +1,197 @@
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "failed_methods": {},
+        "mean_refined_prompt_iou": 84.62113246356203,
+        "mean_single_prompt_iou": 80.41454986135797,
+        "methods": [
+          "hgb_handfeat_cocotrain",
+          "hgb_handfeat_dev",
+          "mask_entropy",
+          "rule_rank_average",
+          "rule_sam_x_entropy",
+          "rule_zsum",
+          "sam_score",
+          "sc_packed_bighead",
+          "sc_string_packed_params",
+          "usam"
+        ],
+        "num_instances": 14065,
+        "oracle_auc": 84.66614618634574,
+        "parameter_cap_M": 22.44,
+        "skipped_reserved_names": [],
+        "slice": "test",
+        "worst_auc": 80.36953613857428
+      },
+      "results": {
+        "hgb_handfeat_cocotrain": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.67644802961745,
+          "prompt_refinement_rank_corr": 0.3852938670855056,
+          "prompt_refinement_rel_auc": 76.96560437823253,
+          "prompt_refinement_top10_capture": 53.60660304878911
+        },
+        "hgb_handfeat_dev": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.48524405352528,
+          "prompt_refinement_rank_corr": 0.32641022628652655,
+          "prompt_refinement_rel_auc": 72.51549198808576,
+          "prompt_refinement_top10_capture": 48.173528162372236
+        },
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.51282870995071,
+          "prompt_refinement_rank_corr": 0.2906796403024155,
+          "prompt_refinement_rel_auc": 73.1575017613426,
+          "prompt_refinement_top10_capture": 48.935481508419606
+        },
+        "rule_rank_average": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.52000904162823,
+          "prompt_refinement_rank_corr": 0.3101537926542601,
+          "prompt_refinement_rel_auc": 73.32461796685558,
+          "prompt_refinement_top10_capture": 47.30402709011708
+        },
+        "rule_sam_x_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.52608829005092,
+          "prompt_refinement_rank_corr": 0.31980027060783645,
+          "prompt_refinement_rel_auc": 73.46610738188522,
+          "prompt_refinement_top10_capture": 48.70853984354325
+        },
+        "rule_zsum": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.5116812886814,
+          "prompt_refinement_rank_corr": 0.30515005368857656,
+          "prompt_refinement_rel_auc": 73.13079649238541,
+          "prompt_refinement_top10_capture": 46.962699844932935
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.42225688188017,
+          "prompt_refinement_rank_corr": 0.30426010188018426,
+          "prompt_refinement_rel_auc": 71.04951832641332,
+          "prompt_refinement_top10_capture": 33.658869462429436
+        },
+        "sc_packed_bighead": {
+          "added_uncertainty_params_M": 9.44333,
+          "prompt_refinement_auc": 83.8601181680373,
+          "prompt_refinement_rank_corr": 0.4352393672800703,
+          "prompt_refinement_rel_auc": 81.24037300693601,
+          "prompt_refinement_top10_capture": 64.8945535315664
+        },
+        "sc_string_packed_params": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.79748419802931,
+          "prompt_refinement_rank_corr": 0.418711960411413,
+          "prompt_refinement_rel_auc": 79.78261981752398,
+          "prompt_refinement_top10_capture": 60.68828228321924
+        },
+        "usam": {
+          "added_uncertainty_params_M": 1.05165,
+          "prompt_refinement_auc": 83.79748419802931,
+          "prompt_refinement_rank_corr": 0.418711960411413,
+          "prompt_refinement_rel_auc": 79.78261981752398,
+          "prompt_refinement_top10_capture": 60.68828228321924
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "failed_methods": {},
+        "mean_iou": 80.41454986135797,
+        "methods": [
+          "hgb_handfeat_cocotrain",
+          "hgb_handfeat_dev",
+          "mask_entropy",
+          "rule_rank_average",
+          "rule_sam_x_entropy",
+          "rule_zsum",
+          "sam_score",
+          "sc_packed_bighead",
+          "sc_string_packed_params",
+          "usam"
+        ],
+        "num_instances": 14065,
+        "oracle_auc": 94.41132559792858,
+        "parameter_cap_M": 22.44,
+        "skipped_reserved_names": [],
+        "slice": "test",
+        "worst_auc": 86.00322426342932
+      },
+      "results": {
+        "hgb_handfeat_cocotrain": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.7556093277552,
+          "selective_correction_rank_corr": 0.5380879430472542,
+          "selective_correction_rel_auc": 80.30808378367394,
+          "selective_correction_top10_capture": 65.97850163264995
+        },
+        "hgb_handfeat_dev": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.71089155279364,
+          "selective_correction_rank_corr": 0.5226606685041121,
+          "selective_correction_rel_auc": 79.7762422515307,
+          "selective_correction_top10_capture": 65.20706745949184
+        },
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.6241108493717,
+          "selective_correction_rank_corr": 0.4937543880263351,
+          "selective_correction_rel_auc": 78.74413405052867,
+          "selective_correction_top10_capture": 67.28976151377478
+        },
+        "rule_rank_average": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.64384007681564,
+          "selective_correction_rank_corr": 0.5123736324754047,
+          "selective_correction_rel_auc": 78.97877950327755,
+          "selective_correction_top10_capture": 64.79276896951538
+        },
+        "rule_sam_x_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.6772633342971,
+          "selective_correction_rank_corr": 0.5266306208683532,
+          "selective_correction_rel_auc": 79.37629204685656,
+          "selective_correction_top10_capture": 66.3825539335836
+        },
+        "rule_zsum": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.61392806955287,
+          "selective_correction_rank_corr": 0.5035492433602158,
+          "selective_correction_rel_auc": 78.62302728202371,
+          "selective_correction_top10_capture": 64.7333034796233
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.4265917908969,
+          "selective_correction_rank_corr": 0.4871758069939645,
+          "selective_correction_rel_auc": 76.39498231440038,
+          "selective_correction_top10_capture": 49.8393657961702
+        },
+        "sc_packed_bighead": {
+          "added_uncertainty_params_M": 9.44333,
+          "selective_correction_auc": 93.40397363384379,
+          "selective_correction_rank_corr": 0.6847301998151738,
+          "selective_correction_rel_auc": 88.01926946394514,
+          "selective_correction_top10_capture": 82.0570494100667
+        },
+        "sc_string_packed_params": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 93.34351139528354,
+          "selective_correction_rank_corr": 0.6720269576130281,
+          "selective_correction_rel_auc": 87.30017443696002,
+          "selective_correction_top10_capture": 80.12533412541929
+        },
+        "usam": {
+          "added_uncertainty_params_M": 1.05165,
+          "selective_correction_auc": 93.34351139528354,
+          "selective_correction_rank_corr": 0.6720269576130281,
+          "selective_correction_rel_auc": 87.30017443696002,
+          "selective_correction_top10_capture": 80.12533412541929
+        }
+      }
+    }
+  }
+}

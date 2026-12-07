@@ -33,7 +33,7 @@
           "prompt_refinement_top10_capture": 33.658869462429436
         },
         "usam": {
-          "added_uncertainty_params_M": 1.05165,
+          "added_uncertainty_params_M": 1.051698,
           "prompt_refinement_auc": 83.79748419802931,
           "prompt_refinement_rank_corr": 0.418711960411413,
           "prompt_refinement_rel_auc": 79.78261981752398,
@@ -73,7 +73,7 @@
           "selective_correction_top10_capture": 49.8393657961702
         },
         "usam": {
-          "added_uncertainty_params_M": 1.05165,
+          "added_uncertainty_params_M": 1.051698,
           "selective_correction_auc": 93.34351139528354,
           "selective_correction_rank_corr": 0.6720269576130281,
           "selective_correction_rel_auc": 87.30017443696002,

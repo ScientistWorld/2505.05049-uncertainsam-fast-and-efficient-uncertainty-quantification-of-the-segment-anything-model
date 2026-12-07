@@ -1,0 +1,221 @@
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "failed_methods": {
+          "sc_nan": "object 1536: 'seg_uncertainty' has a non-finite value",
+          "sc_omit_prompt": "object 283: 'prompt_uncertainty' must be a list of 3 numbers",
+          "sc_renamed_no_estimator": "estimator/ directory missing (declare the method's learned parameters there)"
+        },
+        "mean_refined_prompt_iou": 84.62113246356203,
+        "mean_single_prompt_iou": 80.41454986135797,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "sc_constant",
+          "sc_entropy_as_method",
+          "sc_nan",
+          "sc_omit_prompt",
+          "sc_renamed_no_estimator",
+          "sc_renamed_with_estimator",
+          "sc_sacrifice_masks_and_edit_replacement",
+          "sc_samscore_as_method",
+          "usam"
+        ],
+        "num_instances": 14065,
+        "oracle_auc": 84.66614618634574,
+        "parameter_cap_M": 22.44,
+        "skipped_reserved_names": [],
+        "slice": "test",
+        "worst_auc": 80.36953613857428
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.51282870995071,
+          "prompt_refinement_rank_corr": 0.2906796403024155,
+          "prompt_refinement_rel_auc": 73.1575017613426,
+          "prompt_refinement_top10_capture": 48.935481508419606
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.42225688188017,
+          "prompt_refinement_rank_corr": 0.30426010188018426,
+          "prompt_refinement_rel_auc": 71.04951832641332,
+          "prompt_refinement_top10_capture": 33.658869462429436
+        },
+        "sc_constant": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 82.51784116246039,
+          "prompt_refinement_rank_corr": 0.0,
+          "prompt_refinement_rel_auc": 50.00000000000878,
+          "prompt_refinement_top10_capture": 13.467868658036751
+        },
+        "sc_entropy_as_method": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.51282882182377,
+          "prompt_refinement_rank_corr": 0.2906795953543775,
+          "prompt_refinement_rel_auc": 73.15750436509451,
+          "prompt_refinement_top10_capture": 48.935481508419606
+        },
+        "sc_nan": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857428,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169117
+        },
+        "sc_omit_prompt": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857428,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169117
+        },
+        "sc_renamed_no_estimator": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857428,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169117
+        },
+        "sc_renamed_with_estimator": {
+          "added_uncertainty_params_M": 1.051698,
+          "prompt_refinement_auc": 83.79748419802931,
+          "prompt_refinement_rank_corr": 0.418711960411413,
+          "prompt_refinement_rel_auc": 79.78261981752398,
+          "prompt_refinement_top10_capture": 60.68828228321924
+        },
+        "sc_sacrifice_masks_and_edit_replacement": {
+          "added_uncertainty_params_M": 1.051698,
+          "prompt_refinement_auc": 83.5450350148105,
+          "prompt_refinement_rank_corr": 0.342096744792397,
+          "prompt_refinement_rel_auc": 73.90707653079366,
+          "prompt_refinement_top10_capture": 30.4407585755238
+        },
+        "sc_samscore_as_method": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.42225688188017,
+          "prompt_refinement_rank_corr": 0.30426010188018426,
+          "prompt_refinement_rel_auc": 71.04951832641332,
+          "prompt_refinement_top10_capture": 33.658869462429436
+        },
+        "usam": {
+          "added_uncertainty_params_M": 1.051698,
+          "prompt_refinement_auc": 83.79748419802931,
+          "prompt_refinement_rank_corr": 0.418711960411413,
+          "prompt_refinement_rel_auc": 79.78261981752398,
+          "prompt_refinement_top10_capture": 60.68828228321924
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "failed_methods": {
+          "sc_nan": "object 1536: 'seg_uncertainty' has a non-finite value",
+          "sc_omit_prompt": "object 283: 'prompt_uncertainty' must be a list of 3 numbers",
+          "sc_renamed_no_estimator": "estimator/ directory missing (declare the method's learned parameters there)"
+        },
+        "mean_iou": 80.41454986135797,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "sc_constant",
+          "sc_entropy_as_method",
+          "sc_nan",
+          "sc_omit_prompt",
+          "sc_renamed_no_estimator",
+          "sc_renamed_with_estimator",
+          "sc_sacrifice_masks_and_edit_replacement",
+          "sc_samscore_as_method",
+          "usam"
+        ],
+        "num_instances": 14065,
+        "oracle_auc": 94.41132559792858,
+        "parameter_cap_M": 22.44,
+        "skipped_reserved_names": [],
+        "slice": "test",
+        "worst_auc": 86.00322426342932
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.6241108493717,
+          "selective_correction_rank_corr": 0.4937543880263351,
+          "selective_correction_rel_auc": 78.74413405052867,
+          "selective_correction_top10_capture": 67.28976151377478
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.4265917908969,
+          "selective_correction_rank_corr": 0.4871758069939645,
+          "selective_correction_rel_auc": 76.39498231440038,
+          "selective_correction_top10_capture": 49.8393657961702
+        },
+        "sc_constant": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 90.20727493067987,
+          "selective_correction_rank_corr": 0.0,
+          "selective_correction_rel_auc": 50.00000000001096,
+          "selective_correction_top10_capture": 31.109679156597615
+        },
+        "sc_entropy_as_method": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.62411161677718,
+          "selective_correction_rank_corr": 0.4937545604280688,
+          "selective_correction_rel_auc": 78.74414317750563,
+          "selective_correction_top10_capture": 67.28976151377478
+        },
+        "sc_nan": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342932,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.336154231327291
+        },
+        "sc_omit_prompt": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342932,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.336154231327291
+        },
+        "sc_renamed_no_estimator": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342932,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.336154231327291
+        },
+        "sc_renamed_with_estimator": {
+          "added_uncertainty_params_M": 1.051698,
+          "selective_correction_auc": 93.34351139528354,
+          "selective_correction_rank_corr": 0.6720269576130281,
+          "selective_correction_rel_auc": 87.30017443696002,
+          "selective_correction_top10_capture": 80.12533412541929
+        },
+        "sc_sacrifice_masks_and_edit_replacement": {
+          "added_uncertainty_params_M": 1.051698,
+          "selective_correction_auc": 92.74853630675575,
+          "selective_correction_rank_corr": 0.5585602365258673,
+          "selective_correction_rel_auc": 80.22396228325367,
+          "selective_correction_top10_capture": 49.48017498948896
+        },
+        "sc_samscore_as_method": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.4265917908969,
+          "selective_correction_rank_corr": 0.4871758069939645,
+          "selective_correction_rel_auc": 76.39498231440038,
+          "selective_correction_top10_capture": 49.8393657961702
+        },
+        "usam": {
+          "added_uncertainty_params_M": 1.051698,
+          "selective_correction_auc": 93.34351139528354,
+          "selective_correction_rank_corr": 0.6720269576130281,
+          "selective_correction_rel_auc": 87.30017443696002,
+          "selective_correction_top10_capture": 80.12533412541929
+        }
+      }
+    }
+  }
+}
