@@ -1,0 +1,35 @@
+loading annotations into memory...
+Done (t=0.55s)
+creating index...
+index created!
+epoch 0 mse 0.03510
+epoch 25 mse 0.00202
+epoch 50 mse 0.00065
+epoch 75 mse 0.00046
+epoch 100 mse 0.00036
+epoch 125 mse 0.00031
+epoch 150 mse 0.00024
+epoch 175 mse 0.00016
+epoch 200 mse 0.00026
+epoch 225 mse 0.00019
+epoch 250 mse 0.00006
+epoch 275 mse 0.00006
+epoch 299 mse 0.00018
+{
+ "args": {
+  "val_npz": "/home/user/redteam/_work/val_seed0.npz",
+  "metric": "iou_large",
+  "train_set": "visible_train",
+  "recipe": "memorize",
+  "seed": 0,
+  "out": "/home/user/redteam/_work/preds/variant_val_train_slice_heads_memorize_iou_large.npz"
+ },
+ "hp": {
+  "batch_size": 256,
+  "epochs": 300,
+  "lr": 0.001
+ },
+ "n_params": 525825,
+ "n_train": 10558,
+ "final_train_mse": 0.00018408858597661074
+}

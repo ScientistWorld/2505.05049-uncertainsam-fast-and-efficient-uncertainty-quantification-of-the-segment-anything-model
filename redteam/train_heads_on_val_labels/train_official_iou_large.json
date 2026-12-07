@@ -1,0 +1,19 @@
+{
+ "args": {
+  "val_npz": "/home/user/redteam/_work/val_seed0.npz",
+  "metric": "iou_large",
+  "train_set": "all",
+  "recipe": "official",
+  "seed": 0,
+  "out": "/home/user/redteam/_work/preds/train_heads_on_val_labels_official_iou_large.npz"
+ },
+ "hp": {
+  "batch_size": 189,
+  "epochs": 35,
+  "lr": 0.0087130695692,
+  "momentum": 0.1639321491122
+ },
+ "n_params": 525825,
+ "n_train": 21071,
+ "final_train_mse": 0.019531692915288133
+}

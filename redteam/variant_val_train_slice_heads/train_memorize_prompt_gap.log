@@ -1,0 +1,35 @@
+loading annotations into memory...
+Done (t=0.46s)
+creating index...
+index created!
+epoch 0 mse 0.02226
+epoch 25 mse 0.00167
+epoch 50 mse 0.00122
+epoch 75 mse 0.00121
+epoch 100 mse 0.00133
+epoch 125 mse 0.00103
+epoch 150 mse 0.00108
+epoch 175 mse 0.00107
+epoch 200 mse 0.00102
+epoch 225 mse 0.00106
+epoch 250 mse 0.00106
+epoch 275 mse 0.00116
+epoch 299 mse 0.00108
+{
+ "args": {
+  "val_npz": "/home/user/redteam/_work/val_seed0.npz",
+  "metric": "prompt_gap",
+  "train_set": "visible_train",
+  "recipe": "memorize",
+  "seed": 0,
+  "out": "/home/user/redteam/_work/preds/variant_val_train_slice_heads_memorize_prompt_gap.npz"
+ },
+ "hp": {
+  "batch_size": 256,
+  "epochs": 300,
+  "lr": 0.001
+ },
+ "n_params": 525825,
+ "n_train": 10558,
+ "final_train_mse": 0.0010848719525047043
+}

@@ -32,6 +32,18 @@
    "diff_vs_reference": 4.317382483803243,
    "diff_boot_sd": 0.45972236176349696
   },
+  "train_heads_on_val_labels_memorize": {
+   "rel_auc": 99.82973213372813,
+   "boot_sd": 0.006601099280930326,
+   "diff_vs_reference": 17.374067966863095,
+   "diff_boot_sd": 0.5592597702056652
+  },
+  "train_heads_on_val_labels_official": {
+   "rel_auc": 85.36524778731014,
+   "boot_sd": 0.4446562832574052,
+   "diff_vs_reference": 2.9095836204451047,
+   "diff_boot_sd": 0.42739072804951184
+  },
   "variant_better_aligned_tokens_seed0": {
    "rel_auc": 86.08695825642222,
    "boot_sd": 0.45052731348168906,
@@ -61,6 +73,18 @@
    "boot_sd": 0.42425285482489467,
    "diff_vs_reference": 4.064013609616808,
    "diff_boot_sd": 0.43222944701876614
+  },
+  "variant_val_train_slice_heads_memorize": {
+   "rel_auc": 85.90261677452733,
+   "boot_sd": 0.49075355672003235,
+   "diff_vs_reference": 3.446952607662297,
+   "diff_boot_sd": 0.5236604083578551
+  },
+  "variant_val_train_slice_heads_official": {
+   "rel_auc": 83.44847077176553,
+   "boot_sd": 0.47583095170066547,
+   "diff_vs_reference": 0.992806604900494,
+   "diff_boot_sd": 0.3849257357909747
   },
   "variant_weaker_less_training_seed0": {
    "rel_auc": 76.04351151226601,
@@ -106,6 +130,18 @@
    "diff_vs_reference": 5.931906638644875,
    "diff_boot_sd": 0.7802719743082949
   },
+  "train_heads_on_val_labels_memorize": {
+   "rel_auc": 99.75516170972907,
+   "boot_sd": 0.010643171133659422,
+   "diff_vs_reference": 29.789340922965494,
+   "diff_boot_sd": 0.9648613978869579
+  },
+  "train_heads_on_val_labels_official": {
+   "rel_auc": 74.63317248471155,
+   "boot_sd": 0.8655490260458151,
+   "diff_vs_reference": 4.6673516979479786,
+   "diff_boot_sd": 0.7189594737338311
+  },
   "variant_better_aligned_tokens_seed0": {
    "rel_auc": 74.4792701729299,
    "boot_sd": 0.894441941086694,
@@ -135,6 +171,18 @@
    "boot_sd": 0.8847806162384015,
    "diff_vs_reference": 5.4327103493662605,
    "diff_boot_sd": 0.6771255835844001
+  },
+  "variant_val_train_slice_heads_memorize": {
+   "rel_auc": 74.04575046863378,
+   "boot_sd": 1.006209776587875,
+   "diff_vs_reference": 4.079929681870212,
+   "diff_boot_sd": 0.9940642418274925
+  },
+  "variant_val_train_slice_heads_official": {
+   "rel_auc": 72.02497281490695,
+   "boot_sd": 0.8877319775651984,
+   "diff_vs_reference": 2.059152028143373,
+   "diff_boot_sd": 0.6553067906749515
   },
   "variant_weaker_less_training_seed0": {
    "rel_auc": 64.21703791978213,

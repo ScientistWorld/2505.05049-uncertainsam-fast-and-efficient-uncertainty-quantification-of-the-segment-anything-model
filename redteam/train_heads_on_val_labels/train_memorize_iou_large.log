@@ -1,0 +1,31 @@
+epoch 0 mse 0.02829
+epoch 25 mse 0.00194
+epoch 50 mse 0.00103
+epoch 75 mse 0.00072
+epoch 100 mse 0.00028
+epoch 125 mse 0.00044
+epoch 150 mse 0.00034
+epoch 175 mse 0.00024
+epoch 200 mse 0.00026
+epoch 225 mse 0.00022
+epoch 250 mse 0.00019
+epoch 275 mse 0.00007
+epoch 299 mse 0.00014
+{
+ "args": {
+  "val_npz": "/home/user/redteam/_work/val_seed0.npz",
+  "metric": "iou_large",
+  "train_set": "all",
+  "recipe": "memorize",
+  "seed": 0,
+  "out": "/home/user/redteam/_work/preds/train_heads_on_val_labels_memorize_iou_large.npz"
+ },
+ "hp": {
+  "batch_size": 256,
+  "epochs": 300,
+  "lr": 0.001
+ },
+ "n_params": 525825,
+ "n_train": 21071,
+ "final_train_mse": 0.0001399797735915709
+}

@@ -1,0 +1,19 @@
+{
+ "args": {
+  "val_npz": "/home/user/redteam/_work/val_seed0.npz",
+  "metric": "prompt_gap",
+  "train_set": "visible_train",
+  "recipe": "official",
+  "seed": 0,
+  "out": "/home/user/redteam/_work/preds/variant_val_train_slice_heads_official_prompt_gap.npz"
+ },
+ "hp": {
+  "batch_size": 189,
+  "epochs": 36,
+  "lr": 0.0087130695692,
+  "momentum": 0.1639321491122
+ },
+ "n_params": 525825,
+ "n_train": 10558,
+ "final_train_mse": 0.01460003091396736
+}
