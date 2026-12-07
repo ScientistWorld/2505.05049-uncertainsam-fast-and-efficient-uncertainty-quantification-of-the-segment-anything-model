@@ -1,5 +1,12 @@
 # Progress
 
+> **Current state (2026-12-07, after hardening):** the sections below are the historical log of earlier
+> iterations (released SA-V heads, mask/RLE artifact, `method/run_usam_coco.py`), all superseded.
+> Current pipeline: `scripts/method.sh` (`method/extract_tokens.py` -> `method/train_heads.py` ->
+> `method/predict.py`, USAM heads trained on COCO train2017) and `scripts/evaluate.sh`
+> (`eval/train`, `eval/test`). Hidden-test reference: 87.30 / 79.78 rel-AUC. See `HARDENING.md`,
+> `briefing/` and `scoring/TARGETS.md`.
+
 ## What Works
 
 - Official UncertainSAM and SAM2 source trees are present under `method/`.

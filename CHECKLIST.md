@@ -1,5 +1,7 @@
 # Checklist
 
+> Historical note from an earlier iteration (old mask/RLE artifact, released SA-V heads); superseded by the hardened gym described in `HARDENING.md`, `briefing/` and `scoring/`.
+
 - [x] Read paper and identify core method.
 - [x] Clone official method repositories.
 - [x] Prepare data and model download script.

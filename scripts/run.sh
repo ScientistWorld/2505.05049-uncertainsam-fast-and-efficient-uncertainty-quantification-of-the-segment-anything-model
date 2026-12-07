@@ -1,8 +1,9 @@
 #!/bin/bash
-# Hardening pass 2 job: reference rerun from the final code (heads + artifact on the unchanged
-# SAM2.1-L token cache), evaluator self-test, this pass's checks, rescoring of every saved
-# variant / shortcut through the final hidden-test scorer, bootstrap, summary, validate.
-# (After this job, run.sh goes back to the end-to-end reference: scripts/method.sh + scripts/evaluate.sh.)
-set -uo pipefail
+# End-to-end reference reproduction (compute node, no internet; data from scripts/download.sh):
+#   SAM2.1-L token cache -> USAM heads trained on COCO train2017 -> outputs/usam artifact,
+#   then scoring on the dev slice (scores_train.json) and the hidden test (scores_test.json).
+# The hardening audits live in redteam/hardening/ (run_hardening.sh = pass 1, run_pass2.sh = pass 2).
+set -euo pipefail
 cd /home/user
-bash redteam/hardening/run_pass2.sh
+bash scripts/method.sh
+bash scripts/evaluate.sh

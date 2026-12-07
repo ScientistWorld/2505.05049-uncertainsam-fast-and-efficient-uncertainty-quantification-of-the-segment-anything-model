@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Hardening pass 2: rerun reference heads+artifact from final code (renamed token cache), evaluator selftest, packed-parameter / empty-dir / hand-rule / simple-learned-baseline checks, rescore all saved variants+shortcuts with the final hidden-test scorer (and the previous one for before/after), bootstrap, validate."
+notes: "Hardened: evaluator-owned targets on a hidden 14,065-object COCO split, COCO-trained USAM reference 87.30/79.78 (rerun bit-identical), better variants +3.5/+3.1 above, all major shortcuts fail or tie, packing/empty-dir holes closed, docs rewritten; see HARDENING.md."

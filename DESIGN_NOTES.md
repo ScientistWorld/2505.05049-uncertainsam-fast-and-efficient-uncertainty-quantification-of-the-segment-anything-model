@@ -1,5 +1,7 @@
 # Design Notes
 
+> Historical note from an earlier iteration (old mask/RLE artifact, released SA-V heads); superseded by the hardened gym described in `HARDENING.md`, `briefing/` and `scoring/`.
+
 Checked the existing train/test split, evaluator scripts, and `scoring/reference.json` against the anti-shortcut goal. The split was already artifact-based: both slices read method-produced prediction JSONL records and recompute IoU/ranking metrics, so the evaluation is not detached from the method.
 
 Changes made:

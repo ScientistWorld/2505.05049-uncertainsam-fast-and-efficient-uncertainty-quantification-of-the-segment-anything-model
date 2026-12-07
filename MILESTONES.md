@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-12-07 10:40] - core_claim_plus (hardening)
+- Reference restored to the paper's setting: USAM heads trained on COCO train2017 (official COCO recipe), on the frozen SAM2.1-L; hidden test = 14,065 COCO val objects whose labels are evaluator-owned (`eval/test/`), dev = 7,006 objects with labels.
+- Hidden test: USAM 87.30 / 79.78 rel-AUC (segmentation / prompt) vs SamScore 76.39 / 71.05 and mask entropy 78.74 / 73.16 - the paper's direction in both experiments; rerun from the final code is bit-identical.
+- Evaluator owns masks, IoUs, refined-prompt side, selection and baselines; every `outputs/` dir is scored, failures get worst values, parameters are counted packing-proof. See HARDENING.md.
+
 ### [2026-06-02 08:20] - core_claim_plus
 - Final verification found that the pending Tiny-to-Large model-uncertainty expansion was not backed by `scoring/scores.json`.
 - Removed that unvalidated expansion from the formal scoring path and kept the gym aligned to the two completed COCO uncertainty experiments.

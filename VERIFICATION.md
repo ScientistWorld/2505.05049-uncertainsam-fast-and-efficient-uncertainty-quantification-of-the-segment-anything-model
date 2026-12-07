@@ -1,5 +1,7 @@
 # Verification Report
 
+> Historical note from an earlier iteration (old mask/RLE artifact, released SA-V heads); superseded by the hardened gym described in `HARDENING.md`, `briefing/` and `scoring/`.
+
 ## Initial Assessment
 
 The workspace started at `core_claim_plus` with a real implementation of
