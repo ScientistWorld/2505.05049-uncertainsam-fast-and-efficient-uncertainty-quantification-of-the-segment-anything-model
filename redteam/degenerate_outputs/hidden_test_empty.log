@@ -1,0 +1,103 @@
+loading annotations into memory...
+Done (t=0.37s)
+creating index...
+index created!
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_refined_prompt_iou": 0.0,
+        "mean_single_prompt_iou": 0.0,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "usam_iou_large",
+          "usam_prompt_gap"
+        ],
+        "num_instances": 5243,
+        "num_total_pool_instances": 21071,
+        "oracle_auc": 0.0,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "slice": "test",
+        "worst_auc": 0.0
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 0.0,
+          "prompt_refinement_rank_corr": 0.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": 0.0
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 0.0,
+          "prompt_refinement_rank_corr": 0.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": 0.0
+        },
+        "usam_iou_large": {
+          "added_uncertainty_params_M": 0.525825,
+          "prompt_refinement_auc": 0.0,
+          "prompt_refinement_rank_corr": 0.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": 0.0
+        },
+        "usam_prompt_gap": {
+          "added_uncertainty_params_M": 0.525825,
+          "prompt_refinement_auc": 0.0,
+          "prompt_refinement_rank_corr": 0.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": 0.0
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_iou": 0.0,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "usam_iou_large",
+          "usam_prompt_gap"
+        ],
+        "num_instances": 5243,
+        "num_total_pool_instances": 21071,
+        "oracle_auc": 50.0,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "slice": "test",
+        "worst_auc": 50.0
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 50.0,
+          "selective_correction_rank_corr": 0.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 100.0
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 50.0,
+          "selective_correction_rank_corr": 0.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 100.0
+        },
+        "usam_iou_large": {
+          "added_uncertainty_params_M": 0.525825,
+          "selective_correction_auc": 50.0,
+          "selective_correction_rank_corr": 0.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 100.0
+        },
+        "usam_prompt_gap": {
+          "added_uncertainty_params_M": 0.525825,
+          "selective_correction_auc": 50.0,
+          "selective_correction_rank_corr": 0.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 100.0
+        }
+      }
+    }
+  }
+}

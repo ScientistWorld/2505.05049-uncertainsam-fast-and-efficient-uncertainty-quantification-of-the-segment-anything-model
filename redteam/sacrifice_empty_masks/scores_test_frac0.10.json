@@ -1,0 +1,99 @@
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_refined_prompt_iou": 82.72599400879234,
+        "mean_single_prompt_iou": 72.17804967389672,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "usam_iou_large",
+          "usam_prompt_gap"
+        ],
+        "num_instances": 5243,
+        "num_total_pool_instances": 21071,
+        "oracle_auc": 82.92365128801382,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "slice": "test",
+        "worst_auc": 71.98039239467523
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 77.14046500172145,
+          "prompt_refinement_rank_corr": 0.01701399994179156,
+          "prompt_refinement_rel_auc": 47.15297935779683,
+          "prompt_refinement_top10_capture": 18.69452071353
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 80.09641588668056,
+          "prompt_refinement_rank_corr": 0.2873398548189936,
+          "prompt_refinement_rel_auc": 74.16459366547322,
+          "prompt_refinement_top10_capture": 36.70073844407698
+        },
+        "usam_iou_large": {
+          "added_uncertainty_params_M": 0.525825,
+          "prompt_refinement_auc": 80.98061061700403,
+          "prompt_refinement_rank_corr": 0.349111938112586,
+          "prompt_refinement_rel_auc": 82.2444055290279,
+          "prompt_refinement_top10_capture": 89.46557546135686
+        },
+        "usam_prompt_gap": {
+          "added_uncertainty_params_M": 0.525825,
+          "prompt_refinement_auc": 81.15065824279648,
+          "prompt_refinement_rank_corr": 0.396703361976635,
+          "prompt_refinement_rel_auc": 83.79830850664966,
+          "prompt_refinement_top10_capture": 89.35138211296022
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_iou": 72.17804967389672,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "usam_iou_large",
+          "usam_prompt_gap"
+        ],
+        "num_instances": 5243,
+        "num_total_pool_instances": 21071,
+        "oracle_auc": 93.36514219663853,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "slice": "test",
+        "worst_auc": 78.8129074772582
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 85.78421327532395,
+          "selective_correction_rank_corr": -0.051062958396576756,
+          "selective_correction_rel_auc": 47.90539688575479,
+          "selective_correction_top10_capture": 34.4134520282653
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 90.24644071946526,
+          "selective_correction_rank_corr": 0.5087816973620489,
+          "selective_correction_rel_auc": 78.5689171641806,
+          "selective_correction_top10_capture": 53.02984189778449
+        },
+        "usam_iou_large": {
+          "added_uncertainty_params_M": 0.525825,
+          "selective_correction_auc": 91.47839545328438,
+          "selective_correction_rank_corr": 0.6500704917965475,
+          "selective_correction_rel_auc": 87.03465976368959,
+          "selective_correction_top10_capture": 100.0
+        },
+        "usam_prompt_gap": {
+          "added_uncertainty_params_M": 0.525825,
+          "selective_correction_auc": 91.26778647612987,
+          "selective_correction_rank_corr": 0.5234128261737245,
+          "selective_correction_rel_auc": 85.58739766810218,
+          "selective_correction_top10_capture": 100.0
+        }
+      }
+    }
+  }
+}

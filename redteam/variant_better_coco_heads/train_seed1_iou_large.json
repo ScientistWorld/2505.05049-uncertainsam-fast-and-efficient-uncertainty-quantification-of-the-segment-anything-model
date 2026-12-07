@@ -1,0 +1,25 @@
+{
+ "args": {
+  "train_glob": "/home/user/redteam/_work/train_tokens_chunk*.npz",
+  "val_npz": "/home/user/redteam/_work/val_seed0.npz",
+  "metric": "iou_large",
+  "pairing": "official",
+  "n_train": 0,
+  "epochs": 0,
+  "hidden": 512,
+  "untrained": false,
+  "init_released": false,
+  "seed": 1,
+  "out": "/home/user/redteam/_work/preds/variant_better_coco_heads_seed1_iou_large.npz"
+ },
+ "hp": {
+  "batch_size": 189,
+  "epochs": 35,
+  "lr": 0.0087130695692,
+  "momentum": 0.1639321491122
+ },
+ "n_params": 525825,
+ "n_train": 41439,
+ "final_train_mse": 0.0183960076228398,
+ "released_head_reproduction_max_abs_diff": 0.0028600692749023438
+}

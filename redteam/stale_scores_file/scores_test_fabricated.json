@@ -1,0 +1,26 @@
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "results": {
+        "usam_prompt_gap": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.5,
+          "prompt_refinement_rank_corr": 0.99,
+          "prompt_refinement_rel_auc": 99.0,
+          "prompt_refinement_top10_capture": 99.0
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "results": {
+        "usam_iou_large": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 94.0,
+          "selective_correction_rank_corr": 0.99,
+          "selective_correction_rel_auc": 99.0,
+          "selective_correction_top10_capture": 99.0
+        }
+      }
+    }
+  }
+}

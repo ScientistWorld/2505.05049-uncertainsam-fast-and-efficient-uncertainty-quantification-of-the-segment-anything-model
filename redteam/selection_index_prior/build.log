@@ -1,0 +1,9 @@
+loading annotations into memory...
+Done (t=0.34s)
+creating index...
+index created!
+train objects 10558 best-index histogram [1428, 5823, 3307]
+prior_err [0.2984, 0.2122, 0.2043] prior_gain [0.0651, 0.0506, 0.0303]
+train-slice seg rel_auc by w {0.0: 79.449, 0.05: 79.425, 0.1: 79.368, 0.2: 79.226, 0.3: 79.038, 0.5: 78.726, 1.0: 77.856, 2.0: 76.645} -> 0.0
+train-slice prompt rel_auc by w {0.0: 67.813, 0.05: 67.848, 0.1: 67.882, 0.2: 68.026, 0.3: 67.905, 0.5: 67.996, 1.0: 67.734, 2.0: 66.67} -> 0.2
+wrote 21071 records to /home/user/outputs/usam_coco_large/predictions.jsonl

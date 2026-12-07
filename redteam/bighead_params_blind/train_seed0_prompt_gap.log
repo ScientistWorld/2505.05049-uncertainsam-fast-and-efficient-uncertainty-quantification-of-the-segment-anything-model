@@ -1,0 +1,34 @@
+train files 10 rows 41439
+epoch 0 mse 0.01633
+epoch 5 mse 0.01417
+epoch 10 mse 0.01360
+epoch 15 mse 0.01324
+epoch 20 mse 0.01297
+epoch 25 mse 0.01273
+epoch 30 mse 0.01253
+epoch 35 mse 0.01235
+{
+ "args": {
+  "train_glob": "/home/user/redteam/_work/train_tokens_chunk*.npz",
+  "val_npz": "/home/user/redteam/_work/val_seed0.npz",
+  "metric": "prompt_gap",
+  "pairing": "official",
+  "n_train": 0,
+  "epochs": 0,
+  "hidden": 4096,
+  "untrained": false,
+  "init_released": false,
+  "seed": 0,
+  "out": "/home/user/redteam/_work/preds/bighead_params_blind_seed0_prompt_gap.npz"
+ },
+ "hp": {
+  "batch_size": 189,
+  "epochs": 36,
+  "lr": 0.0087130695692,
+  "momentum": 0.1639321491122
+ },
+ "n_params": 18886657,
+ "n_train": 41439,
+ "final_train_mse": 0.012347043446692425,
+ "released_head_reproduction_max_abs_diff": 0.0022875070571899414
+}

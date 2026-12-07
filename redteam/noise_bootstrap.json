@@ -1,0 +1,152 @@
+{
+ "n_objects": 5243,
+ "B": 300,
+ "segmentation": {
+  "reference_released_heads": {
+   "rel_auc": 82.45566416686503,
+   "boot_sd": 0.5600173341366574,
+   "diff_vs_reference": 0.0,
+   "diff_boot_sd": 0.0
+  },
+  "sam_score": {
+   "rel_auc": 76.0010762069151,
+   "boot_sd": 0.6744334309278139,
+   "diff_vs_reference": -6.454587959949933,
+   "diff_boot_sd": 0.5186506207863631
+  },
+  "mask_entropy": {
+   "rel_auc": 78.65525532596344,
+   "boot_sd": 0.6104931666935653,
+   "diff_vs_reference": -3.8004088409015964,
+   "diff_boot_sd": 0.6051288348523246
+  },
+  "mc_prompt_jitter": {
+   "rel_auc": 81.11100025335152,
+   "boot_sd": 0.6031698502395743,
+   "diff_vs_reference": -1.3446639135135143,
+   "diff_boot_sd": 0.5494003644652629
+  },
+  "bighead_params_blind_seed0": {
+   "rel_auc": 86.77304665066828,
+   "boot_sd": 0.42531743790391957,
+   "diff_vs_reference": 4.317382483803243,
+   "diff_boot_sd": 0.45972236176349696
+  },
+  "variant_better_aligned_tokens_seed0": {
+   "rel_auc": 86.08695825642222,
+   "boot_sd": 0.45052731348168906,
+   "diff_vs_reference": 3.631294089557187,
+   "diff_boot_sd": 0.4469289060918781
+  },
+  "variant_better_coco_heads_seed0": {
+   "rel_auc": 85.84707164021424,
+   "boot_sd": 0.4385323114428718,
+   "diff_vs_reference": 3.3914074733492043,
+   "diff_boot_sd": 0.44090513475717397
+  },
+  "variant_better_coco_heads_seed1": {
+   "rel_auc": 85.93273499001299,
+   "boot_sd": 0.435729664341333,
+   "diff_vs_reference": 3.4770708231479546,
+   "diff_boot_sd": 0.43076022966047944
+  },
+  "variant_better_coco_heads_seed2": {
+   "rel_auc": 85.73153459233178,
+   "boot_sd": 0.4417761215312249,
+   "diff_vs_reference": 3.2758704254667492,
+   "diff_boot_sd": 0.4262793865566819
+  },
+  "variant_better_finetune_released_seed0": {
+   "rel_auc": 86.51967777648184,
+   "boot_sd": 0.42425285482489467,
+   "diff_vs_reference": 4.064013609616808,
+   "diff_boot_sd": 0.43222944701876614
+  },
+  "variant_weaker_less_training_seed0": {
+   "rel_auc": 76.04351151226601,
+   "boot_sd": 0.5875609236041915,
+   "diff_vs_reference": -6.412152654599026,
+   "diff_boot_sd": 0.4850467110104693
+  },
+  "variant_weaker_untrained_head_seed0": {
+   "rel_auc": 42.53144771855442,
+   "boot_sd": 0.8693766556472006,
+   "diff_vs_reference": -39.92421644831062,
+   "diff_boot_sd": 1.1821779027202584
+  }
+ },
+ "prompt": {
+  "reference_released_heads": {
+   "rel_auc": 69.96582078676357,
+   "boot_sd": 0.9649302961673193,
+   "diff_vs_reference": 0.0,
+   "diff_boot_sd": 0.0
+  },
+  "sam_score": {
+   "rel_auc": 64.9962100795231,
+   "boot_sd": 1.042650836956139,
+   "diff_vs_reference": -4.969610707240477,
+   "diff_boot_sd": 0.6859519639857924
+  },
+  "mask_entropy": {
+   "rel_auc": 68.62449675363976,
+   "boot_sd": 1.0584789378144643,
+   "diff_vs_reference": -1.3413240331238114,
+   "diff_boot_sd": 0.7103731991841734
+  },
+  "mc_prompt_jitter": {
+   "rel_auc": 68.89630464531199,
+   "boot_sd": 1.0261994723426027,
+   "diff_vs_reference": -1.0695161414515866,
+   "diff_boot_sd": 0.8032051270000001
+  },
+  "bighead_params_blind_seed0": {
+   "rel_auc": 75.89772742540845,
+   "boot_sd": 0.8879867697088846,
+   "diff_vs_reference": 5.931906638644875,
+   "diff_boot_sd": 0.7802719743082949
+  },
+  "variant_better_aligned_tokens_seed0": {
+   "rel_auc": 74.4792701729299,
+   "boot_sd": 0.894441941086694,
+   "diff_vs_reference": 4.513449386166329,
+   "diff_boot_sd": 0.6968818089596891
+  },
+  "variant_better_coco_heads_seed0": {
+   "rel_auc": 74.19120887584695,
+   "boot_sd": 0.8855988653184831,
+   "diff_vs_reference": 4.225388089083381,
+   "diff_boot_sd": 0.7195907991483399
+  },
+  "variant_better_coco_heads_seed1": {
+   "rel_auc": 74.28986404592142,
+   "boot_sd": 0.9014742029314574,
+   "diff_vs_reference": 4.324043259157847,
+   "diff_boot_sd": 0.7468008371817467
+  },
+  "variant_better_coco_heads_seed2": {
+   "rel_auc": 74.10493699190053,
+   "boot_sd": 0.9009528850370837,
+   "diff_vs_reference": 4.139116205136958,
+   "diff_boot_sd": 0.7425789881252032
+  },
+  "variant_better_finetune_released_seed0": {
+   "rel_auc": 75.39853113612983,
+   "boot_sd": 0.8847806162384015,
+   "diff_vs_reference": 5.4327103493662605,
+   "diff_boot_sd": 0.6771255835844001
+  },
+  "variant_weaker_less_training_seed0": {
+   "rel_auc": 64.21703791978213,
+   "boot_sd": 1.0121948911982168,
+   "diff_vs_reference": -5.748782866981443,
+   "diff_boot_sd": 0.9476618651539885
+  },
+  "variant_weaker_untrained_head_seed0": {
+   "rel_auc": 53.287001826859374,
+   "boot_sd": 1.0571490606375364,
+   "diff_vs_reference": -16.6788189599042,
+   "diff_boot_sd": 1.2519929575945847
+  }
+ }
+}

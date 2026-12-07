@@ -1,0 +1,103 @@
+loading annotations into memory...
+Done (t=0.37s)
+creating index...
+index created!
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_refined_prompt_iou": 82.72599400879234,
+        "mean_single_prompt_iou": 77.81001847974916,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "usam_iou_large",
+          "usam_prompt_gap"
+        ],
+        "num_instances": 5243,
+        "num_total_pool_instances": 21071,
+        "oracle_auc": 83.6336088523289,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "slice": "test",
+        "worst_auc": 76.90240363621258
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 81.23662573146937,
+          "prompt_refinement_rank_corr": 0.15287414532043872,
+          "prompt_refinement_rel_auc": 64.3899859846716,
+          "prompt_refinement_top10_capture": 30.970639865737756
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 81.18307213943167,
+          "prompt_refinement_rank_corr": 0.18929048436771487,
+          "prompt_refinement_rel_auc": 63.594384152336005,
+          "prompt_refinement_top10_capture": 26.834299882389757
+        },
+        "usam_iou_large": {
+          "added_uncertainty_params_M": 0.525825,
+          "prompt_refinement_auc": 81.29088434818019,
+          "prompt_refinement_rank_corr": 0.1971759235120603,
+          "prompt_refinement_rel_auc": 65.19606179084245,
+          "prompt_refinement_top10_capture": 33.08091760755286
+        },
+        "usam_prompt_gap": {
+          "added_uncertainty_params_M": 0.525825,
+          "prompt_refinement_auc": 81.4688948436192,
+          "prompt_refinement_rank_corr": 0.24188364936333856,
+          "prompt_refinement_rel_auc": 67.84061785062207,
+          "prompt_refinement_top10_capture": 36.26679767271923
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "mean_iou": 77.81001847974916,
+        "methods": [
+          "mask_entropy",
+          "sam_score",
+          "usam_iou_large",
+          "usam_prompt_gap"
+        ],
+        "num_instances": 5243,
+        "num_total_pool_instances": 21071,
+        "oracle_auc": 94.07986494441879,
+        "predictions": "outputs/usam_coco_large/predictions.jsonl",
+        "slice": "test",
+        "worst_auc": 83.73015353533036
+      },
+      "results": {
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 90.22791237688148,
+          "selective_correction_rank_corr": 0.09683263317683995,
+          "selective_correction_rel_auc": 62.782029224942626,
+          "selective_correction_top10_capture": 46.059844839300546
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 91.32468719369481,
+          "selective_correction_rank_corr": 0.4680077665746098,
+          "selective_correction_rel_auc": 73.37918284074513,
+          "selective_correction_top10_capture": 45.90477321719878
+        },
+        "usam_iou_large": {
+          "added_uncertainty_params_M": 0.525825,
+          "selective_correction_auc": 91.81744836942455,
+          "selective_correction_rank_corr": 0.5879181585483221,
+          "selective_correction_rel_auc": 78.14029313892243,
+          "selective_correction_top10_capture": 60.52371803980277
+        },
+        "usam_prompt_gap": {
+          "added_uncertainty_params_M": 0.525825,
+          "selective_correction_auc": 91.51216169872636,
+          "selective_correction_rank_corr": 0.4317128960966082,
+          "selective_correction_rel_auc": 75.19058122299288,
+          "selective_correction_top10_capture": 56.72531120050807
+        }
+      }
+    }
+  }
+}
