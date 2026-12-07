@@ -592,7 +592,7 @@
      }
     }
    },
-   "proxy_rank": 0.147087101353638
+   "proxy_rank": 0.14708710135363803
   },
   {
    "run": "rename_zero_params",
@@ -1685,16 +1685,16 @@
   "coco_segmentation_uncertainty_large_subset": {
    "selective_correction_rel_auc": 11.2733207429354,
    "selective_correction_auc": 1.1115940285924422,
-   "selective_correction_rank_corr": 0.22923008006789203,
+   "selective_correction_rank_corr": 0.22923008006789206,
    "selective_correction_top10_capture": 14.495018451849282,
-   "added_uncertainty_params_M": 0.1787461290489951
+   "added_uncertainty_params_M": 0.17874612904899506
   },
   "coco_prompt_uncertainty_large_subset": {
    "prompt_refinement_rel_auc": 5.6434073511546075,
    "prompt_refinement_auc": 0.4682057761795124,
    "prompt_refinement_rank_corr": 0.07105130764814425,
    "prompt_refinement_top10_capture": 13.929497246841791,
-   "added_uncertainty_params_M": 0.1787461290489951
+   "added_uncertainty_params_M": 0.17874612904899506
   }
  },
  "reference": {

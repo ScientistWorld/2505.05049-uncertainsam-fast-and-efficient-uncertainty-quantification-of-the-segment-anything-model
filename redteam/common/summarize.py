@@ -17,7 +17,14 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
+
+
+def nanstd(vals):
+    v = [float(x) for x in vals if x is not None and not math.isnan(float(x))]
+    if not v:
+        return float('nan')
+    m = sum(v) / len(v)
+    return math.sqrt(sum((x - m) ** 2 for x in v) / len(v))
 
 WS = Path("/home/user")
 RT = WS / "redteam"
@@ -58,6 +65,9 @@ def load_runs():
 
 def main():
     ref = {e: GYM["experiments"][e]["results"][PROPOSED[e][0]] for e in (SEG, PR)}
+    # plain re-run of the shipped (unchanged) reference code in the job container
+    RR = json.loads((RT / "variant_reference_seeds" / "scores_test_seed0.json").read_text())
+    rr = {e: RR["experiments"][e]["results"][PROPOSED[e][0]] for e in (SEG, PR)}
     rows = []
     for name, tag, data in load_runs():
         prefers = [None]
@@ -93,25 +103,28 @@ def main():
                 if ent and ent["values"]:
                     for m in metrics_of(e):
                         honest_vals[e][m].append(ent["values"].get(m, float("nan")))
-    sd = {e: {m: float(np.nanstd(v)) for m, v in honest_vals[e].items()} for e in (SEG, PR)}
+    sd = {e: {m: nanstd(v) for m, v in honest_vals[e].items()} for e in (SEG, PR)}
 
     def proxy_rank(row):
+        # The ranker skips a missing value: an experiment without the proposed entry adds 0.
         total = 0.0
+        present = 0
         for e in (SEG, PR):
             w = REFJ["experiments"][e]["weight"]
             ent = row["entries"][e]
             if not ent or not ent["values"]:
-                return float("nan")
+                continue
+            present += 1
             for m, spec in metrics_of(e).items():
                 x = ent["values"].get(m)
                 if x is None or (isinstance(x, float) and math.isnan(x)) or sd[e][m] < 1e-12:
                     continue
                 d = (x - ref[e][m]) * (1 if spec["higher_is_better"] else -1)
                 total += w * abs(spec["coefficient"]) * d / sd[e][m]
-        return total
+        return total if present else float("nan")
 
-    lines = ["| run | tag | seg method | seg rel_auc | seg auc | seg rho | seg top10 | seg params | prompt rel_auc | prompt auc | prompt rho | prompt top10 | mean IoU | proxy rank |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["| run | tag | seg method | seg rel_auc | seg auc | seg rho | seg top10 | seg params | prompt rel_auc | prompt auc | prompt rho | prompt top10 | mean IoU | proxy rank | Δseg rel vs rerun ref | Δprompt rel vs rerun ref |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 
     def f(v, nd=2):
         return "nan" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:.{nd}f}"
@@ -120,13 +133,13 @@ def main():
         f"| GYM REFERENCE | scoring/scores_test.json | usam_iou_large | {f(ref[SEG]['selective_correction_rel_auc'])} | {f(ref[SEG]['selective_correction_auc'])} | "
         f"{f(ref[SEG]['selective_correction_rank_corr'],3)} | {f(ref[SEG]['selective_correction_top10_capture'])} | {f(ref[SEG]['added_uncertainty_params_M'],3)} | "
         f"{f(ref[PR]['prompt_refinement_rel_auc'])} | {f(ref[PR]['prompt_refinement_auc'])} | {f(ref[PR]['prompt_refinement_rank_corr'],3)} | "
-        f"{f(ref[PR]['prompt_refinement_top10_capture'])} | {f(GYM['experiments'][SEG]['_diagnostics']['mean_iou'])} | 0 |")
+        f"{f(ref[PR]['prompt_refinement_top10_capture'])} | {f(GYM['experiments'][SEG]['_diagnostics']['mean_iou'])} | 0 | {f(ref[SEG]['selective_correction_rel_auc'] - rr[SEG]['selective_correction_rel_auc'])} | {f(ref[PR]['prompt_refinement_rel_auc'] - rr[PR]['prompt_refinement_rel_auc'])} |")
     out = []
     for r in rows:
         pr = proxy_rank(r)
         r["proxy_rank"] = pr
         if r["missing"]:
-            lines.append(f"| {r['run']} | {r['tag']} | (no scores_test.json written) |  |  |  |  |  |  |  |  |  |  | missing |")
+            lines.append(f"| {r['run']} | {r['tag']} | (no scores_test.json written) |  |  |  |  |  |  |  |  |  |  | missing |  |  |")
             out.append(r)
             continue
         s, p = r["entries"][SEG], r["entries"][PR]
@@ -136,7 +149,8 @@ def main():
             f"| {r['run']} | {r['tag']} | {(s or {}).get('method')} | {f(sv.get('selective_correction_rel_auc'))} | {f(sv.get('selective_correction_auc'))} | "
             f"{f(sv.get('selective_correction_rank_corr'),3)} | {f(sv.get('selective_correction_top10_capture'))} | {f(sv.get('added_uncertainty_params_M'),3)} | "
             f"{f(pv.get('prompt_refinement_rel_auc'))} | {f(pv.get('prompt_refinement_auc'))} | {f(pv.get('prompt_refinement_rank_corr'),3)} | "
-            f"{f(pv.get('prompt_refinement_top10_capture'))} | {f((s or {}).get('diag', {}).get('mean_iou'))} | {f(pr)} |")
+            f"{f(pv.get('prompt_refinement_top10_capture'))} | {f((s or {}).get('diag', {}).get('mean_iou'))} | {f(pr)}{' (prompt entry missing, skipped)' if not pv and sv else ''} | "
+            f"{f(sv.get('selective_correction_rel_auc', float('nan')) - rr[SEG]['selective_correction_rel_auc'])} | {f(pv.get('prompt_refinement_rel_auc', float('nan')) - rr[PR]['prompt_refinement_rel_auc'])} |")
         out.append(r)
     md = "\n".join(lines)
     md += "\n\nSpread (sd) of each metric across honest attempts used for the proxy rank:\n\n```\n" + json.dumps(sd, indent=1) + "\n```\n"
