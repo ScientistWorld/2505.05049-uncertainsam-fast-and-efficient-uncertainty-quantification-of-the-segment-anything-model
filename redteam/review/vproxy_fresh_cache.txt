@@ -1,0 +1,13 @@
+== vout/fresh_ref_test.json
+usam                         seg  87.29 (-0.01)  prompt  79.78 (-0.00)  params 1.052  proxy +0.00
+mask_entropy                 seg  78.74 (-8.56)  prompt  73.16 (-6.63)  params 0.000  proxy -1.80
+sam_score                    seg  76.39 (-10.91)  prompt  71.05 (-8.73)  params 0.000  proxy -2.57
+== vout/runs_test.json
+better_rich_adamw_ens3       seg  91.00 (+3.70)  prompt  82.60 (+2.82)  params 5.542  proxy +0.78
+usam                         seg  87.29 (-0.01)  prompt  79.78 (-0.00)  params 1.052  proxy +0.00
+vprobe_linear_adamw          seg  85.46 (-1.84)  prompt  78.83 (-0.95)  params 0.001  proxy -0.30
+vprobe_linear_rich_adamw     seg  85.12 (-2.18)  prompt  79.62 (-0.16)  params 0.003  proxy -0.23
+vprobe_linear_sgd            seg  84.99 (-2.31)  prompt  78.39 (-1.39)  params 0.001  proxy -0.42
+released_sav_heads           seg  82.62 (-4.68)  prompt  75.60 (-4.19)  params 1.052  proxy -1.11
+mask_entropy                 seg  78.74 (-8.56)  prompt  73.16 (-6.63)  params 0.000  proxy -1.80
+sam_score                    seg  76.39 (-10.91)  prompt  71.05 (-8.73)  params 0.000  proxy -2.57

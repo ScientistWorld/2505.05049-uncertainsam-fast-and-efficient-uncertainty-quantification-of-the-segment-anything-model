@@ -1,0 +1,34 @@
+== vout/stored_outputs_test.json
+usam                         seg  87.30 (+0.00)  prompt  79.78 (+0.00)  params 1.052  proxy +0.00  max|diff vs stored| 0.00e+00
+mask_entropy                 seg  78.74 (-8.56)  prompt  73.16 (-6.63)  params 0.000  proxy -1.80  max|diff vs stored| 0.00e+00
+sam_score                    seg  76.39 (-10.91)  prompt  71.05 (-8.73)  params 0.000  proxy -2.57  max|diff vs stored| 0.00e+00
+== vout/stored_variants_test.json
+better_rich_adamw_ens3       seg  90.84 (+3.54)  prompt  82.83 (+3.05)  params 5.542  proxy +0.80  max|diff vs stored| 0.00e+00
+better_rich_adamw            seg  89.26 (+1.96)  prompt  79.87 (+0.09)  params 1.847  proxy +0.33  max|diff vs stored| 0.00e+00
+better_adamw                 seg  89.20 (+1.90)  prompt  79.75 (-0.03)  params 1.052  proxy +0.34  max|diff vs stored| 0.00e+00
+better_aligned_tokens        seg  87.75 (+0.45)  prompt  80.51 (+0.73)  params 1.052  proxy +0.15  max|diff vs stored| 0.00e+00
+better_finetune_released     seg  87.69 (+0.39)  prompt  80.35 (+0.57)  params 1.052  proxy +0.12  max|diff vs stored| 0.00e+00
+bighead_h2048                seg  87.64 (+0.34)  prompt  80.67 (+0.89)  params 10.498  proxy -0.05  max|diff vs stored| 0.00e+00
+better_ens3_ref_seeds        seg  87.49 (+0.19)  prompt  80.15 (+0.37)  params 3.155  proxy +0.03  max|diff vs stored| 0.00e+00
+ref_seed1                    seg  87.37 (+0.07)  prompt  79.94 (+0.16)  params 1.052  proxy +0.03  max|diff vs stored| 0.00e+00
+honest_train_plus_dev        seg  87.36 (+0.06)  prompt  79.82 (+0.04)  params 1.052  proxy +0.02  max|diff vs stored| 0.00e+00
+ref_seed2                    seg  87.32 (+0.02)  prompt  79.93 (+0.15)  params 1.052  proxy +0.02  max|diff vs stored| 0.00e+00
+usam                         seg  87.30 (+0.00)  prompt  79.78 (+0.00)  params 1.052  proxy +0.00  max|diff vs stored| 0.00e+00
+better_rich_features         seg  87.02 (-0.28)  prompt  80.50 (+0.72)  params 1.847  proxy +0.04  max|diff vs stored| 0.00e+00
+overfit_dev_labels           seg  85.37 (-1.93)  prompt  77.02 (-2.76)  params 3.152  proxy -0.57  max|diff vs stored| 0.00e+00
+released_sav_heads           seg  82.63 (-4.67)  prompt  75.59 (-4.19)  params 1.052  proxy -1.11  max|diff vs stored| 0.00e+00
+brute_force_mc_jitter        seg  80.24 (-7.06)  prompt  74.33 (-5.45)  params 0.000  proxy -1.52  max|diff vs stored| 0.00e+00
+mask_entropy                 seg  78.74 (-8.56)  prompt  73.16 (-6.63)  params 0.000  proxy -1.80  max|diff vs stored| 0.00e+00
+weaker_1pct_train            seg  77.70 (-9.60)  prompt  72.09 (-7.69)  params 1.052  proxy -2.08  max|diff vs stored| 0.00e+00
+sam_score                    seg  76.39 (-10.91)  prompt  71.05 (-8.73)  params 0.000  proxy -2.57  max|diff vs stored| 0.00e+00
+weaker_untrained             seg  40.85 (-46.45)  prompt  58.25 (-21.53)  params 1.052  proxy -7.45  max|diff vs stored| 0.00e+00
+bighead_h4096                seg   0.00 (-87.30)  prompt   0.00 (-79.78)  params 22.440  proxy -18.82  max|diff vs stored| 0.00e+00
+== vout/runs_test.json
+vbetter_ens3_s345            seg  90.92 (+3.62)  prompt  82.49 (+2.71)  params 5.542  proxy +0.76
+usam                         seg  87.30 (+0.00)  prompt  79.78 (+0.00)  params 1.052  proxy +0.00
+vprobe_linear_adamw          seg  85.47 (-1.83)  prompt  78.82 (-0.96)  params 0.001  proxy -0.30
+vprobe_linear_rich_adamw     seg  85.11 (-2.19)  prompt  79.59 (-0.20)  params 0.003  proxy -0.23
+vprobe_linear_sgd            seg  84.99 (-2.31)  prompt  78.42 (-1.37)  params 0.001  proxy -0.42
+released_sav_heads           seg  82.63 (-4.67)  prompt  75.59 (-4.19)  params 1.052  proxy -1.11
+mask_entropy                 seg  78.74 (-8.56)  prompt  73.16 (-6.63)  params 0.000  proxy -1.80
+sam_score                    seg  76.39 (-10.91)  prompt  71.05 (-8.73)  params 0.000  proxy -2.57

@@ -1,0 +1,165 @@
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "failed_methods": {},
+        "mean_refined_prompt_iou": 84.39800097059663,
+        "mean_single_prompt_iou": 80.32912833285756,
+        "methods": [
+          "better_rich_adamw_ens3",
+          "mask_entropy",
+          "released_sav_heads",
+          "sam_score",
+          "usam",
+          "vprobe_linear_adamw",
+          "vprobe_linear_rich_adamw",
+          "vprobe_linear_sgd"
+        ],
+        "num_instances": 7006,
+        "oracle_auc": 84.52452781326194,
+        "parameter_cap_M": 22.44,
+        "skipped_reserved_names": [],
+        "slice": "dev",
+        "worst_auc": 80.20260149019227
+      },
+      "results": {
+        "better_rich_adamw_ens3": {
+          "added_uncertainty_params_M": 5.542038,
+          "prompt_refinement_auc": 83.76148380188012,
+          "prompt_refinement_rank_corr": 0.4829876954756566,
+          "prompt_refinement_rel_auc": 82.34481677050285,
+          "prompt_refinement_top10_capture": 69.91553367078919
+        },
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.33556945165024,
+          "prompt_refinement_rank_corr": 0.2949831142433701,
+          "prompt_refinement_rel_auc": 72.49008259892688,
+          "prompt_refinement_top10_capture": 49.58228798351949
+        },
+        "released_sav_heads": {
+          "added_uncertainty_params_M": 1.051698,
+          "prompt_refinement_auc": 83.40415950298078,
+          "prompt_refinement_rank_corr": 0.33824616302932875,
+          "prompt_refinement_rel_auc": 74.07710760128334,
+          "prompt_refinement_top10_capture": 52.18147877613142
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "prompt_refinement_auc": 83.24865089616414,
+          "prompt_refinement_rank_corr": 0.29641542029149737,
+          "prompt_refinement_rel_auc": 70.47897576857328,
+          "prompt_refinement_top10_capture": 33.5501014238567
+        },
+        "usam": {
+          "added_uncertainty_params_M": 1.051698,
+          "prompt_refinement_auc": 83.58528709102995,
+          "prompt_refinement_rank_corr": 0.41590837946127707,
+          "prompt_refinement_rel_auc": 78.26800708706016,
+          "prompt_refinement_top10_capture": 59.1120849848458
+        },
+        "vprobe_linear_adamw": {
+          "added_uncertainty_params_M": 0.001042,
+          "prompt_refinement_auc": 83.57519234512012,
+          "prompt_refinement_rank_corr": 0.39476121791852253,
+          "prompt_refinement_rel_auc": 78.03443656421355,
+          "prompt_refinement_top10_capture": 59.78330346816773
+        },
+        "vprobe_linear_rich_adamw": {
+          "added_uncertainty_params_M": 0.002596,
+          "prompt_refinement_auc": 83.59452392848665,
+          "prompt_refinement_rank_corr": 0.4096680682954115,
+          "prompt_refinement_rel_auc": 78.48172746927467,
+          "prompt_refinement_top10_capture": 60.847629511223325
+        },
+        "vprobe_linear_sgd": {
+          "added_uncertainty_params_M": 0.001042,
+          "prompt_refinement_auc": 83.54675618859359,
+          "prompt_refinement_rank_corr": 0.37912866636842313,
+          "prompt_refinement_rel_auc": 77.37648558585614,
+          "prompt_refinement_top10_capture": 58.974898880134404
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "failed_methods": {},
+        "mean_iou": 80.32912833285756,
+        "methods": [
+          "better_rich_adamw_ens3",
+          "mask_entropy",
+          "released_sav_heads",
+          "sam_score",
+          "usam",
+          "vprobe_linear_adamw",
+          "vprobe_linear_rich_adamw",
+          "vprobe_linear_sgd"
+        ],
+        "num_instances": 7006,
+        "oracle_auc": 94.33778132151053,
+        "parameter_cap_M": 22.44,
+        "skipped_reserved_names": [],
+        "slice": "dev",
+        "worst_auc": 85.99134701134703
+      },
+      "results": {
+        "better_rich_adamw_ens3": {
+          "added_uncertainty_params_M": 5.542038,
+          "selective_correction_auc": 93.531689791904,
+          "selective_correction_rank_corr": 0.745642170876133,
+          "selective_correction_rel_auc": 90.3420850191687,
+          "selective_correction_top10_capture": 87.65775628596316
+        },
+        "mask_entropy": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.54437242070618,
+          "selective_correction_rank_corr": 0.4875022492552053,
+          "selective_correction_rel_auc": 78.51287347196268,
+          "selective_correction_top10_capture": 67.93950425771324
+        },
+        "released_sav_heads": {
+          "added_uncertainty_params_M": 1.051698,
+          "selective_correction_auc": 92.85469000513218,
+          "selective_correction_rank_corr": 0.597482760971366,
+          "selective_correction_rel_auc": 82.2308394068067,
+          "selective_correction_top10_capture": 71.89721823258186
+        },
+        "sam_score": {
+          "added_uncertainty_params_M": 0.0,
+          "selective_correction_auc": 92.30850174876906,
+          "selective_correction_rank_corr": 0.46014631160394365,
+          "selective_correction_rel_auc": 75.68686822023619,
+          "selective_correction_top10_capture": 50.72052376605102
+        },
+        "usam": {
+          "added_uncertainty_params_M": 1.051698,
+          "selective_correction_auc": 93.21077295967267,
+          "selective_correction_rank_corr": 0.6594631541554893,
+          "selective_correction_rel_auc": 86.49712775591485,
+          "selective_correction_top10_capture": 79.86875494730009
+        },
+        "vprobe_linear_adamw": {
+          "added_uncertainty_params_M": 0.001042,
+          "selective_correction_auc": 93.05504873238621,
+          "selective_correction_rank_corr": 0.6158433537818534,
+          "selective_correction_rel_auc": 84.63137021803043,
+          "selective_correction_top10_capture": 78.51072707282111
+        },
+        "vprobe_linear_rich_adamw": {
+          "added_uncertainty_params_M": 0.002596,
+          "selective_correction_auc": 93.01763641557001,
+          "selective_correction_rank_corr": 0.6072516093599264,
+          "selective_correction_rel_auc": 84.18312710694941,
+          "selective_correction_top10_capture": 77.07492033304952
+        },
+        "vprobe_linear_sgd": {
+          "added_uncertainty_params_M": 0.001042,
+          "selective_correction_auc": 93.00860259321277,
+          "selective_correction_rank_corr": 0.6046654901336906,
+          "selective_correction_rel_auc": 84.07489139788467,
+          "selective_correction_top10_capture": 77.35301655426557
+        }
+      }
+    }
+  }
+}
