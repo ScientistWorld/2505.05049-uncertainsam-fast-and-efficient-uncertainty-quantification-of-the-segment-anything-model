@@ -1,0 +1,166 @@
+{
+  "experiments": {
+    "coco_prompt_uncertainty_large_subset": {
+      "_diagnostics": {
+        "evaluator_crashed": true,
+        "failed_methods": {
+          "sc_constant": "evaluator crashed",
+          "sc_entropy_as_method": "evaluator crashed",
+          "sc_nan": "evaluator crashed",
+          "sc_omit_prompt": "evaluator crashed",
+          "sc_renamed_no_estimator": "evaluator crashed",
+          "sc_renamed_with_estimator": "evaluator crashed",
+          "sc_sacrifice_masks_and_edit_replacement": "evaluator crashed",
+          "sc_samscore_as_method": "evaluator crashed",
+          "usam": "evaluator crashed"
+        }
+      },
+      "results": {
+        "sc_constant": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_entropy_as_method": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_nan": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_omit_prompt": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_renamed_no_estimator": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_renamed_with_estimator": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_sacrifice_masks_and_edit_replacement": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "sc_samscore_as_method": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        },
+        "usam": {
+          "added_uncertainty_params_M": 22.44,
+          "prompt_refinement_auc": 80.36953613857324,
+          "prompt_refinement_rank_corr": -1.0,
+          "prompt_refinement_rel_auc": 0.0,
+          "prompt_refinement_top10_capture": -15.870056588169128
+        }
+      }
+    },
+    "coco_segmentation_uncertainty_large_subset": {
+      "_diagnostics": {
+        "evaluator_crashed": true,
+        "failed_methods": {
+          "sc_constant": "evaluator crashed",
+          "sc_entropy_as_method": "evaluator crashed",
+          "sc_nan": "evaluator crashed",
+          "sc_omit_prompt": "evaluator crashed",
+          "sc_renamed_no_estimator": "evaluator crashed",
+          "sc_renamed_with_estimator": "evaluator crashed",
+          "sc_sacrifice_masks_and_edit_replacement": "evaluator crashed",
+          "sc_samscore_as_method": "evaluator crashed",
+          "usam": "evaluator crashed"
+        }
+      },
+      "results": {
+        "sc_constant": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_entropy_as_method": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_nan": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_omit_prompt": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_renamed_no_estimator": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_renamed_with_estimator": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_sacrifice_masks_and_edit_replacement": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "sc_samscore_as_method": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        },
+        "usam": {
+          "added_uncertainty_params_M": 22.44,
+          "selective_correction_auc": 86.00322426342923,
+          "selective_correction_rank_corr": -1.0,
+          "selective_correction_rel_auc": 0.0,
+          "selective_correction_top10_capture": 6.3361542313273045
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening job: build evaluator-owned dev/test targets (SAM2.1-L), cache tokens for 21k val tasks + 40k COCO train2017 images, train reference USAM heads (official COCO recipe), score reference/variants/shortcuts through the new hidden test, MC-jitter brute force, paired bootstrap."
