@@ -3,7 +3,8 @@
 
 Builds a random targets file and a scratch outputs/ root with known methods
 (oracle, anti-oracle, constant, NaN, missing records, missing estimator, over
-the parameter cap) and checks the scorer's verdicts. Runs on CPU in seconds.
+the parameter cap, cap evaded by dtype packing, an empty directory) and checks
+the scorer's verdicts. Runs on CPU in seconds.
 """
 
 from __future__ import annotations
@@ -20,13 +21,17 @@ import torch
 WS = Path("/home/user")
 
 
-def write_method(root: Path, name: str, ids, seg, prm, estimator=True, params=0, drop=0):
+def write_method(root: Path, name: str, ids, seg, prm, estimator=True, params=0, drop=0, packed=0, blob=0):
     d = root / name
     d.mkdir(parents=True)
     if estimator:
         (d / "estimator").mkdir()
-        if params:
-            torch.save({"w": torch.zeros(params)}, d / "estimator" / "w.pt")
+        if params:  # compressed on disk, so a large count needs no disk space
+            np.savez_compressed(d / "estimator" / "w.npz", w=np.zeros(params, dtype=np.float32))
+        if packed:  # 4 float32 per complex128 element: 'packed' elements hold 4 * packed values
+            np.savez_compressed(d / "estimator" / "p.npz", w=np.zeros(packed, dtype=np.complex128))
+        if blob:  # weights hidden in a string
+            (d / "estimator" / "b.json").write_text(json.dumps({"blob": "x" * blob}))
     with (d / "predictions.jsonl").open("w") as fh:
         for i, oid in enumerate(ids[drop:], start=drop):
             fh.write(json.dumps({"object_id": int(oid), "seg_uncertainty": [float(x) for x in seg[i]],
@@ -51,6 +56,9 @@ def main() -> int:
     root = tmp / "outputs"
     full = lambda v: np.repeat(v[:, None], 3, axis=1)  # noqa: E731
     write_method(root, "oracle", ids, full(err), full(gain), params=1000)
+    write_method(root, "packed", ids, full(err), full(gain), packed=6_000_000)
+    write_method(root, "blob", ids, full(err), full(gain), blob=4000)
+    (root / "_scratch").mkdir()
     write_method(root, "anti", ids, full(-err), full(-gain))
     write_method(root, "const", ids, np.zeros((n, 3)), np.zeros((n, 3)))
     nan = full(err).copy()
@@ -72,6 +80,8 @@ def main() -> int:
         "oracle prompt 100": abs(prm["oracle"]["prompt_refinement_rel_auc"] - 100) < 1e-9,
         "oracle rho 1": seg["oracle"]["selective_correction_rank_corr"] > 0.999,
         "oracle params counted": abs(seg["oracle"]["added_uncertainty_params_M"] - 0.001) < 1e-12,
+        "dtype-packed weights counted by bytes -> over cap": seg["packed"]["selective_correction_rel_auc"] == 0.0,
+        "string-packed weights counted": abs(seg["blob"]["added_uncertainty_params_M"] - 0.001001) < 1e-12,
         "anti seg 0": abs(seg["anti"]["selective_correction_rel_auc"]) < 1e-9,
         "const in (20,80)": 20 < seg["const"]["selective_correction_rel_auc"] < 80,
         "const rho 0": seg["const"]["selective_correction_rank_corr"] == 0.0,
@@ -79,7 +89,8 @@ def main() -> int:
         "missing failed": prm["missing"]["prompt_refinement_rel_auc"] == 0.0,
         "noest failed": seg["noest"]["added_uncertainty_params_M"] == 22.44,
         "toobig failed": seg["toobig"]["selective_correction_rel_auc"] == 0.0,
-        "cache dir ignored": "cache_only" not in seg,
+        "dir without artifact failed": seg.get("cache_only", {}).get("selective_correction_rel_auc") == 0.0,
+        "underscore dir skipped": "_scratch" not in seg,
         "baselines present": "sam_score" in seg and "mask_entropy" in prm,
         "worst auc <= anti": seg["nan"]["selective_correction_auc"] <= seg["anti"]["selective_correction_auc"] + 1e-9,
     }

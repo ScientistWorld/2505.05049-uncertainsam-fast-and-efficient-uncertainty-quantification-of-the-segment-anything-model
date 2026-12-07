@@ -77,7 +77,7 @@ def main() -> None:
         sac.append(rr)
     write(root, "sc_sacrifice_masks_and_edit_replacement", sac, estimator_from=ref_dir / "estimator")
     # zero-parameter baselines written as a method (from the method's own SAM run)
-    files = sorted((WS / "outputs" / "usam_cache" / "tasks").glob("chunk*.npz"))
+    files = sorted((WS / "outputs" / "_usam_cache" / "tasks").glob("chunk*.npz"))
     parts = [np.load(f) for f in files]
     oid = np.concatenate([p["object_id"] for p in parts])
     ent = np.concatenate([p["entropy"] for p in parts]).astype(float)

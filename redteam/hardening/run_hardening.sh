@@ -13,7 +13,7 @@ H=redteam/hardening
 L=$H/logs
 RES=$H/results
 RUNS=$H/runs
-mkdir -p "$L" "$RES" "$RUNS" outputs/usam_cache
+mkdir -p "$L" "$RES" "$RUNS" outputs/_usam_cache
 TRAIN_IMAGES=40000
 VALFULL=data/downloads/coco_val_full/instances_val2017.json
 log() { echo "[hardening $(date +%H:%M:%S)] $*"; }
@@ -40,7 +40,7 @@ worker() {  # $1 = device
   python method/extract_tokens.py --stages tasks,train --device "$1" --train-images $TRAIN_IMAGES >> "$L/extract_${1/:/}.log" 2>&1 || log "worker $1 exited non-zero"
 }
 verify() { python method/extract_tokens.py --verify --train-images $TRAIN_IMAGES >> "$L/verify.log" 2>&1; }
-rm -f outputs/usam_cache/tasks/*.claim outputs/usam_cache/train/*.claim
+rm -f outputs/_usam_cache/tasks/*.claim outputs/_usam_cache/train/*.claim
 if ! verify || [ ! -s eval/test/test_targets.json ] || [ ! -s eval/train/dev_targets.json ]; then
   log "GPU stage start"
   if [ "$NGPU" -ge 2 ]; then
@@ -52,7 +52,7 @@ if ! verify || [ ! -s eval/test/test_targets.json ] || [ ! -s eval/train/dev_tar
   else
     build_targets cuda:0; worker cuda:0
   fi
-  rm -f outputs/usam_cache/tasks/*.claim outputs/usam_cache/train/*.claim
+  rm -f outputs/_usam_cache/tasks/*.claim outputs/_usam_cache/train/*.claim
   verify || { log "missing chunks; second pass"; worker cuda:0; }
   log "GPU stage done"
 fi

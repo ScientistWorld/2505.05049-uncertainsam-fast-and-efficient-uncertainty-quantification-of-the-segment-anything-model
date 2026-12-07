@@ -50,8 +50,7 @@ def main() -> None:
     names = []
     if outputs_root.is_dir():
         for d in sorted(outputs_root.iterdir()):
-            if d.is_dir() and not d.name.startswith((".", "_")) and d.name not in BASELINES and (
-                    (d / "predictions.jsonl").exists() or (d / "estimator").exists()):
+            if d.is_dir() and not d.name.startswith((".", "_")) and d.name not in BASELINES:
                 names.append(d.name)
     names = names or ["usam"]
     seg = {"selective_correction_rel_auc": 0.0, "selective_correction_auc": seg_auc,

@@ -4,7 +4,7 @@
 Every variant is written as a method directory (predictions.jsonl + estimator/)
 under --root, so the unchanged hidden-test scorer scores them like any future
 attempt. All variants reuse the same cached SAM2.1-L tokens as the reference
-(outputs/usam_cache), so differences come from the heads only.
+(outputs/_usam_cache), so differences come from the heads only.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ DEV_TARGETS = WS / "eval" / "train" / "dev_targets.json"
 
 
 def load_tasks() -> dict[str, np.ndarray]:
-    files = sorted((WS / "outputs" / "usam_cache" / "tasks").glob("chunk*.npz"))
+    files = sorted((WS / "outputs" / "_usam_cache" / "tasks").glob("chunk*.npz"))
     parts = [np.load(f) for f in files]
     keys = ["object_id", "image_id", "iou_tok", "mask_toks", "sam_score", "entropy"]
     d = {k: np.concatenate([p[k] for p in parts]) for k in keys}
@@ -145,7 +145,7 @@ def main() -> None:
     root = Path(a.root)
     root.mkdir(parents=True, exist_ok=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    tr = load_train(str(WS / "outputs" / "usam_cache" / "train" / "chunk*.npz"))
+    tr = load_train(str(WS / "outputs" / "_usam_cache" / "train" / "chunk*.npz"))
     tasks = load_tasks()
     best_tr = tr["prop_iou"].argmax(1)
     dev = json.loads(DEV_TARGETS.read_text())

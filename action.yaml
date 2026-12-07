@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
 action: submit
-gpus: 2
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening job: build evaluator-owned dev/test targets (SAM2.1-L), cache tokens for 21k val tasks + 40k COCO train2017 images, train reference USAM heads (official COCO recipe), score reference/variants/shortcuts through the new hidden test, MC-jitter brute force, paired bootstrap."
+notes: "Hardening pass 2: rerun reference heads+artifact from final code (renamed token cache), evaluator selftest, packed-parameter / empty-dir / hand-rule / simple-learned-baseline checks, rescore all saved variants+shortcuts with the final hidden-test scorer (and the previous one for before/after), bootstrap, validate."

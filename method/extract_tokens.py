@@ -16,7 +16,7 @@ claiming chunks):
          cached: tokens, SAM scores, entropies, the IoU of each single-point
          proposal and of each refined-prompt proposal (the training targets).
 
-Output: outputs/usam_cache/<stage>/chunkNNNN.npz
+Output: outputs/_usam_cache/<stage>/chunkNNNN.npz
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from pycocotools.coco import COCO
 
 import usam_common as U
 
-CACHE = U.WORKSPACE / "outputs" / "usam_cache"
+CACHE = U.WORKSPACE / "outputs" / "_usam_cache"
 TASKS = U.WORKSPACE / "data" / "coco_val_tasks.jsonl"
 VAL_IMAGES = U.WORKSPACE / "data" / "downloads" / "coco" / "val2017"
 TRAIN_IMAGES = U.WORKSPACE / "data" / "downloads" / "coco" / "train2017"

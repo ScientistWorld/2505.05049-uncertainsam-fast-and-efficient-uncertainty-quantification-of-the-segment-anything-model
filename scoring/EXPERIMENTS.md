@@ -1,26 +1,44 @@
 # Experiments
 
-## coco_segmentation_uncertainty_large_subset
+Both experiments score the same hidden-test objects: 14,065 COCO val2017 objects on
+about two thirds of the val images. The other third (7,006 objects, labels visible)
+is the dev slice, scored the same way. In both experiments the single-point
+prediction of a frozen SAM2.1-Large is fixed, and so is the evaluator's choice of the
+candidate mask that represents each object. Only the method's ordering of the objects
+differs between methods.
 
-This experiment asks whether an uncertainty score can prioritize poor COCO
-object-mask predictions for correction. The artifact contains one record per
-prompted object, including candidate masks and candidate uncertainty scores. The
-default artifact covers all 21,071 eligible validation objects after the
-benchmark's deterministic annotation filters. The evaluator recomputes IoU from
-the masks and compares uncertainty rankings through selective correction AUC.
+## coco_segmentation_uncertainty_large_subset (weight 0.6)
 
-The included reference baselines are the model's own mask quality score and
-mask entropy. Any submitted compatible uncertainty score is evaluated on the
-same predictions and prompts.
+**Question:** can an uncertainty score find the objects whose mask is wrong, so that a
+limited correction budget (a human fixing the mask) goes to the worst predictions first?
 
-## coco_prompt_uncertainty_large_subset
+- **Procedure.** The objects are corrected to a perfect mask in the method's order, and
+  the mean IoU is tracked over correction budgets of 0–100%. A good score lifts this
+  curve early.
+- **Primary metric.** The curve's area, normalised between the worst and the oracle
+  ordering.
+- **Supporting metrics.** The rank correlation with the true per-object error, and the
+  share of the oracle's top-10% gain captured. They check that the whole ranking is
+  sound, not only the area.
+- **Baselines.** The segmentation model's own predicted IoU, and the entropy of its
+  mask probabilities. These are what practitioners use today.
 
-This experiment asks whether an uncertainty score can prioritize prompts that
-should be refined. The evaluator starts from the single-point prompt prediction
-for the same 21,071 eligible validation objects and selectively replaces
-high-uncertainty instances with the refined prompt prediction emitted in the
-same artifact.
+## coco_prompt_uncertainty_large_subset (weight 0.4)
 
-The included reference baselines are the model's own mask quality score and
-mask entropy. Any submitted compatible uncertainty score is evaluated on the
-same predictions and refined-prompt alternatives.
+**Question:** can an uncertainty score tell which single-point prompts are
+insufficient, i.e. where asking the user for a richer prompt (eight points on the
+object) would improve the result most?
+
+- **Procedure.** Single-point predictions are swapped for the refined-prompt prediction
+  in the method's order.
+- **Metrics.** The same family as above, against the true per-object gain of the refined
+  prompt. That gain can be zero or negative, so error-finding alone is not enough.
+- **Baselines.** The same two.
+
+## Constraint measured in both experiments
+
+**`added_uncertainty_params_M`:** the size of everything the method adds on top of
+the frozen segmentation model. It is counted from the method's declared weights, and
+a run above 22.44M (10% of the backbone) fails. It keeps "better ranking" from being
+bought with a much larger auxiliary model. The paper's claim is cheap uncertainty
+that is better than the baselines, not just better uncertainty.

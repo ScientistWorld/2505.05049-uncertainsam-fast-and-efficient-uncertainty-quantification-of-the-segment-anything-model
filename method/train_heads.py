@@ -29,7 +29,7 @@ import usam_common as U
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
-    p.add_argument("--train-glob", default=str(U.WORKSPACE / "outputs" / "usam_cache" / "train" / "chunk*.npz"))
+    p.add_argument("--train-glob", default=str(U.WORKSPACE / "outputs" / "_usam_cache" / "train" / "chunk*.npz"))
     p.add_argument("--out-dir", default=str(U.WORKSPACE / "outputs" / "usam"))
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--heads", default="iou_large,prompt_gap")

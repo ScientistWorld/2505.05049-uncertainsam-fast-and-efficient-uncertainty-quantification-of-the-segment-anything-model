@@ -7,7 +7,7 @@
 set -euo pipefail
 cd /home/user
 TRAIN_IMAGES="${TRAIN_IMAGES:-40000}"
-CACHE=outputs/usam_cache
+CACHE=outputs/_usam_cache
 mkdir -p "$CACHE"
 NGPU=$(python -c "import torch; print(max(torch.cuda.device_count(), 1))")
 python method/extract_tokens.py --make-train-subset --train-images "$TRAIN_IMAGES"

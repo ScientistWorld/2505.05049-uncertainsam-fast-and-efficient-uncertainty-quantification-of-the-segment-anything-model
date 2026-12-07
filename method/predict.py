@@ -25,7 +25,7 @@ import usam_common as U
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
-    p.add_argument("--tasks-glob", default=str(U.WORKSPACE / "outputs" / "usam_cache" / "tasks" / "chunk*.npz"))
+    p.add_argument("--tasks-glob", default=str(U.WORKSPACE / "outputs" / "_usam_cache" / "tasks" / "chunk*.npz"))
     p.add_argument("--method-dir", default=str(U.WORKSPACE / "outputs" / "usam"))
     p.add_argument("--heads-dir", default=None, help="default: <method-dir>/estimator")
     return p.parse_args()

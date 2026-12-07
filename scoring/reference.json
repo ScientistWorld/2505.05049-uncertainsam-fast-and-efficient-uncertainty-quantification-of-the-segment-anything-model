@@ -28,7 +28,7 @@
         "added_uncertainty_params_M": {
           "higher_is_better": false,
           "coefficient": -0.05,
-          "description": "Parameters (millions) of everything the method adds on top of the frozen SAM2.1-L, counted by the evaluator from the method's estimator/ weights; above 22.44M (10% of SAM2.1-L) the run fails."
+          "description": "Parameters (millions) of everything the method adds on top of the frozen SAM2.1-L, counted by the evaluator from the method's estimator/ files in float32 equivalents (max(elements, bytes/4) per array); above 22.44M (10% of SAM2.1-L) the run fails."
         }
       },
       "results": {
@@ -52,7 +52,8 @@
         }
       },
       "_paper_reference_note": "Paper Table 14 (COCO, Large): Oracle 92.735 / Worst 82.473 abs AUC; USAM_L 91.710 abs = 90.01 rel. Released SA-V-trained heads are not the paper's COCO setting.",
-      "_method_note": "paper: UncertainSAM (USAM_L head) trained on COCO; gym method key 'usam' = one method that supplies both experiments (iou_large + prompt_gap heads, 2 x 0.526M params)"
+      "_method_note": "paper: UncertainSAM (USAM_L head) trained on COCO; gym method key 'usam' = one method that supplies both experiments (iou_large + prompt_gap heads, 2 x 0.526M params)",
+      "_scale_note": "Scaled setup: objects with area >= 1024 px only (the official pipeline keeps area >= 10), heads trained on the first 40,000 train2017 images (167,195 objects), refined prompt = benchmark point + 7 farthest-point samples of the eroded GT mask (the paper samples 7 at random). The paper's COCO numbers kept under 'results' are therefore context for direction and rough size, not values the gym must match."
     },
     "coco_prompt_uncertainty_large_subset": {
       "description": "COCO val2017 prompt-uncertainty ranking: the most uncertain single-point predictions are replaced by 8-point refined-prompt predictions (paper Table 2 / Table 12, COCO, Large; heads trained on COCO). Same hidden split and training scale as the segmentation experiment.",
@@ -82,7 +83,7 @@
         "added_uncertainty_params_M": {
           "higher_is_better": false,
           "coefficient": -0.05,
-          "description": "Parameters (millions) of everything the method adds on top of the frozen SAM2.1-L, counted by the evaluator from the method's estimator/ weights; above 22.44M (10% of SAM2.1-L) the run fails."
+          "description": "Parameters (millions) of everything the method adds on top of the frozen SAM2.1-L, counted by the evaluator from the method's estimator/ files in float32 equivalents (max(elements, bytes/4) per array); above 22.44M (10% of SAM2.1-L) the run fails."
         }
       },
       "results": {
@@ -106,7 +107,8 @@
         }
       },
       "_paper_reference_note": "Paper Table 12 (COCO): Oracle 76.159 / Worst 70.854; Delta*_XP trained on COCO 75.039 abs (78.89 rel); trained on SA-V 74.824 abs (74.8 rel).",
-      "_method_note": "paper: UncertainSAM (Delta*_XP head) trained on COCO; gym method key 'usam' = one method that supplies both experiments (iou_large + prompt_gap heads, 2 x 0.526M params)"
+      "_method_note": "paper: UncertainSAM (Delta*_XP head) trained on COCO; gym method key 'usam' = one method that supplies both experiments (iou_large + prompt_gap heads, 2 x 0.526M params)",
+      "_scale_note": "Scaled setup: objects with area >= 1024 px only (the official pipeline keeps area >= 10), heads trained on the first 40,000 train2017 images (167,195 objects), refined prompt = benchmark point + 7 farthest-point samples of the eroded GT mask (the paper samples 7 at random). The paper's COCO numbers kept under 'results' are therefore context for direction and rough size, not values the gym must match."
     }
   }
 }

@@ -15,8 +15,12 @@ A *method* is a directory ``outputs/<name>/`` that holds
                      from the refined prompt.
   estimator/         the learned parameters of everything the method adds on
                      top of the frozen SAM2.1-L (.pt/.pth/.ckpt torch tensors,
-                     .npz/.npy arrays, .safetensors, .json numeric leaves); may
-                     be empty for parameter-free methods.
+                     .npz/.npy arrays, .safetensors, .json); may be empty for
+                     parameter-free methods. Counted in float32 equivalents:
+                     max(elements, bytes / 4) per array.
+
+Every sub-directory of the outputs root is a method (names starting with '.'
+or '_' are caches/scratch and are skipped).
 
 Only those uncertainty values and the estimator's parameter count are taken
 from the method. Proposal masks, IoUs, ground truth, the refined-prompt side,
@@ -203,23 +207,41 @@ def load_uncertainties(path: Path, object_ids: np.ndarray) -> tuple[np.ndarray, 
     return seg, prm
 
 
+def _ceil_div(a: int, b: int) -> int:
+    return -(-int(a) // b)
+
+
 def _count_nested(obj) -> int:
+    """float32-equivalent parameter count of a loaded object.
+
+    Arrays/tensors count max(elements, bytes / 4), so packing several values
+    into one wide element (e.g. float32 viewed as complex128) does not shrink
+    the count; Python ints count one per 32 bits, strings/bytes one per 4
+    bytes, every other scalar one. Dict keys are counted like values.
+    """
     try:
         import torch  # noqa: WPS433
         if isinstance(obj, torch.Tensor):
-            return int(obj.numel())
+            n = int(obj.numel())
+            return max(n, _ceil_div(n * obj.element_size(), 4))
     except ImportError:
         pass
     if isinstance(obj, np.ndarray):
-        return int(obj.size)
+        return max(int(obj.size), _ceil_div(obj.nbytes, 4))
     if isinstance(obj, dict):
-        return sum(_count_nested(v) for v in obj.values())
-    if isinstance(obj, (list, tuple)):
+        return sum(_count_nested(k) + _count_nested(v) for k, v in obj.items())
+    if isinstance(obj, (list, tuple, set, frozenset)):
         return sum(_count_nested(v) for v in obj)
     if isinstance(obj, bool):
-        return 0
-    if isinstance(obj, (int, float)):
         return 1
+    if isinstance(obj, int):
+        return max(1, _ceil_div(abs(obj).bit_length(), 32))
+    if isinstance(obj, float):
+        return 1
+    if isinstance(obj, str):
+        return _ceil_div(len(obj.encode("utf-8")), 4)
+    if isinstance(obj, (bytes, bytearray)):
+        return _ceil_div(len(obj), 4)
     return 0
 
 
@@ -230,14 +252,21 @@ def _count_file(p: Path) -> int:
         return _count_nested(torch.load(p, map_location="cpu", weights_only=True))
     if suf == ".npz":
         with np.load(p, allow_pickle=False) as z:
-            return int(sum(z[k].size for k in z.files))
+            return int(sum(_count_nested(z[k]) for k in z.files))
     if suf == ".npy":
-        return int(np.load(p, allow_pickle=False).size)
+        return _count_nested(np.load(p, allow_pickle=False))
     if suf == ".safetensors":
         with p.open("rb") as fh:
             (hlen,) = struct.unpack("<Q", fh.read(8))
             header = json.loads(fh.read(hlen))
-        return int(sum(int(np.prod(v["shape"])) for k, v in header.items() if k != "__metadata__"))
+        total = 0
+        for k, v in header.items():
+            if k == "__metadata__":
+                total += _count_nested(v)
+                continue
+            start, end = v["data_offsets"]
+            total += max(int(np.prod(v["shape"])), _ceil_div(int(end) - int(start), 4))
+        return total
     if suf == ".json":
         return _count_nested(json.loads(p.read_text(encoding="utf-8")))
     raise MethodFailure(f"estimator file {p.name}: unsupported format")
@@ -265,12 +294,13 @@ def estimator_params_m(est_dir: Path) -> float:
 
 
 def discover_methods(outputs_root: Path) -> tuple[dict[str, Path], list[str]]:
+    """Every sub-directory of outputs/ is a method, except names starting with
+    '.' or '_' (caches, scratch) and the evaluator's reserved baseline names.
+    A directory without a complete artifact is scored as failed, never skipped."""
     methods, skipped = {}, []
     if outputs_root.is_dir():
         for d in sorted(outputs_root.iterdir()):
             if not d.is_dir() or d.name.startswith((".", "_")):
-                continue
-            if not ((d / "predictions.jsonl").exists() or (d / "estimator").exists()):
                 continue
             if d.name in BASELINES:
                 skipped.append(d.name)
@@ -302,7 +332,7 @@ def main() -> int:
     methods, skipped = discover_methods(Path(args.outputs_root))
     failures = {}
     if not methods:
-        failures[DEFAULT_METHOD] = "no method directory with predictions.jsonl under outputs/"
+        failures[DEFAULT_METHOD] = "no method directory under outputs/"
     for name, d in methods.items():
         try:
             params = estimator_params_m(d / "estimator")
