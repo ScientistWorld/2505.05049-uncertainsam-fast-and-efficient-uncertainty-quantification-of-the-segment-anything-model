@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Redteam done: better methods score higher on fixed masks, but the stored reference is stale (old centroid prompt; plain rerun +4.3/+2.2, entropy baseline beats it) and GT/masks/replacement masks are agent-controlled (oracle 100, val-label training 99.8, forged GT 92.4); see REDTEAM.md"
+notes: ""
